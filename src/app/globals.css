@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+/* Patrícia Bianca · tema "rosa moderno e vibrante" */
+@theme {
+  --color-ivory: #fff8fb;
+  --color-porcelain: #ffeaf2;
+  --color-nude: #ffdbe8;
+  --color-blush: #ffc2d8;
+  --color-rose: #f2679a;
+  --color-rose-deep: #c2185b; /* AA sobre branco e marfim */
+  --color-hot: #ff5c93;
+  --color-berry: #9d174d;
+  --color-taupe: #9c3d6b;
+  --color-ink: #2a1420;
+  --color-cocoa: #5e3a4c;
+  --color-muted: #8a6375;
+  --color-line: #fbd3e2;
+  --color-sand: #fff0f6;
+
+  --font-display: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Jost Variable', 'Jost', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl2: 1.5rem;
+  --shadow-soft: 0 18px 50px -20px rgb(194 24 91 / 0.35);
+  --shadow-card: 0 1px 2px rgb(42 20 32 / 0.04), 0 12px 30px -14px rgb(194 24 91 / 0.22);
+  --shadow-pink: 0 12px 28px -10px rgb(194 24 91 / 0.55);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.5s ease both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-weight: 400;
+  }
+  .font-display, .display {
+    font-variant-numeric: lining-nums;
+  }
+  ::selection {
+    @apply bg-blush text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rose-deep);
+    outline-offset: 2px;
+  }
+  input, select, textarea, button {
+    font: inherit;
+  }
+}
+
+@utility display {
+  @apply font-display font-bold tracking-tight;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-1.5 rounded-full bg-porcelain px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase text-rose-deep;
+}
+@utility hairline {
+  @apply h-1 w-12 rounded-full bg-gradient-to-r from-hot to-rose-deep;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-rose-deep text-white shadow-pink hover:bg-berry active:scale-[0.98];
+}
+@utility btn-rose {
+  @apply btn bg-gradient-to-r from-hot to-rose-deep text-white shadow-pink hover:brightness-110 active:scale-[0.98];
+}
+@utility btn-outline {
+  @apply btn border-2 border-rose/35 bg-white text-rose-deep hover:border-rose-deep hover:bg-porcelain;
+}
+@utility btn-ghost {
+  @apply btn px-4 text-cocoa hover:bg-porcelain;
+}
+@utility btn-light {
+  @apply btn bg-white text-rose-deep hover:bg-porcelain active:scale-[0.98];
+}
+@utility link-quiet {
+  @apply inline-flex items-center gap-1 text-sm font-medium text-rose-deep underline-offset-4 transition hover:text-berry hover:underline;
+}
+@utility section-y {
+  @apply py-20 md:py-28;
+}
+@utility btn-sm {
+  @apply px-4 py-2 text-sm;
+}
+@utility card {
+  @apply rounded-xl2 border border-line/80 bg-white shadow-card;
+}
+@utility field {
+  @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition focus:border-rose focus:outline-none focus:ring-4 focus:ring-blush/50;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-[0.1em] uppercase text-cocoa;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-medium whitespace-nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
