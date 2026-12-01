@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Check, CheckCheck, Phone, RotateCcw, UserX, XCircle } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, Phone, RotateCcw, Send, UserX, XCircle } from 'lucide-react';
 import { requireAdminPage } from '@/lib/auth';
+import { env } from '@/lib/env';
 import { uuid } from '@/lib/validation';
 import {
   formatBRL, formatDateLongYear, formatDateShort, formatDateTime, formatDuration, formatPhone, formatTime,
-  METHOD_LABEL, whatsappLink,
+  METHOD_LABEL, confirmedMessage, pendingRequestMessage, whatsappLink,
 } from '@/lib/format';
 import type { Appointment, Payment } from '@/lib/types';
 import { describeAudit, type AuditRow } from '@/lib/audit';
@@ -21,9 +22,9 @@ import { APPOINTMENT_SELECT } from '@/components/admin/appointment-row';
 
 export const metadata: Metadata = { title: 'Agendamento' };
 
-export default async function AppointmentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ criado?: string }> }) {
+export default async function AppointmentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ criado?: string; whats?: string }> }) {
   const { supabase, role } = await requireAdminPage();
-  const [{ id }, { criado }] = await Promise.all([params, searchParams]);
+  const [{ id }, { criado, whats }] = await Promise.all([params, searchParams]);
   if (!uuid.safeParse(id).success) notFound();
   const owner = role === 'owner';
 
@@ -31,13 +32,15 @@ export default async function AppointmentPage({ params, searchParams }: { params
   if (!data) notFound();
   const a = data as unknown as Appointment;
 
-  const [{ data: payments }, { data: audit }] = await Promise.all([
+  const [{ data: payments }, { data: audit }, { data: tokenRow }, { data: shop }] = await Promise.all([
     owner ? supabase.from('payments').select('*').eq('appointment_id', id).order('created_at') : Promise.resolve({ data: [] }),
     owner
       ? supabase.from('audit_log').select('*')
           .or(`and(entity.eq.appointments,entity_id.eq.${id}),details->>appointment_id.eq.${id}`)
           .order('occurred_at', { ascending: false }).limit(50)
       : Promise.resolve({ data: [] }),
+    supabase.from('appointments').select('public_token').eq('id', id).maybeSingle(),
+    supabase.from('settings').select('address_line,deposit_amount').eq('id', true).maybeSingle(),
   ]);
   const pays = (payments ?? []) as Payment[];
   const total = Number(a.total_price);
@@ -46,10 +49,23 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const clientName = a.clients?.name ?? a.booked_name;
   const firstName = clientName.split(' ')[0];
   const when = `${formatDateLongYear(a.starts_at)} às ${formatTime(a.starts_at)}`;
-  const wa = whatsappLink(a.clients?.phone ? `55${a.clients.phone}` : null,
-    a.status === 'pending' || a.status === 'confirmed'
-      ? `Olá, ${firstName}! Seu horário de ${a.service_name} em ${when} está confirmado. Código ${a.code}.`
-      : `Olá, ${firstName}!`);
+  // Mensagem de confirmação pronta para enviar à cliente pelo WhatsApp (1 toque).
+  const token = (tokenRow as { public_token?: string } | null)?.public_token;
+  const settings = shop as { address_line: string | null; deposit_amount: string | null } | null;
+  const confirmMsg = confirmedMessage({
+    firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code,
+    address: settings?.address_line,
+    link: token ? `${env().SITE_URL.replace(/\/+$/, '')}/agendamento/${token}` : null,
+  });
+  const phoneE164 = a.clients?.phone ? `55${a.clients.phone}` : null;
+  const waConfirm = whatsappLink(phoneE164, confirmMsg);
+  const wa = a.status === 'confirmed'
+    ? waConfirm
+    : a.status === 'pending'
+      ? whatsappLink(phoneE164, pendingRequestMessage({
+          firstName, serviceName: a.service_name, startsAt: a.starts_at, code: a.code, deposit: settings?.deposit_amount,
+        }))
+      : whatsappLink(phoneE164, `Olá, ${firstName}!`);
   const active = a.status === 'pending' || a.status === 'confirmed';
   const statusForm = setStatusAction.bind(null, id);
 
@@ -73,6 +89,31 @@ export default async function AppointmentPage({ params, searchParams }: { params
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm"><WhatsAppIcon className="size-4" /> WhatsApp</a>}
         </div>
       </div>
+
+      {a.status === 'confirmed' && (
+        <section className="flex flex-col gap-4 rounded-2xl border border-[#cfe0cf] bg-[#eef5ee] p-5 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="avisar-cliente">
+          <div>
+            <h2 id="avisar-cliente" className="font-medium text-[#2f5a34]">
+              {whats === 'ok' ? 'Cliente avisada automaticamente pelo WhatsApp' : 'Avisar a cliente'}
+            </h2>
+            <p className="mt-1 text-sm text-[#3f6b44]">
+              {!waConfirm
+                ? 'Esta cliente não tem telefone cadastrado.'
+                : whats === 'ok'
+                  ? 'A confirmação foi enviada com dia, horário, código e link. Se quiser, envie também uma mensagem sua.'
+                  : whats === 'falhou'
+                    ? 'Não foi possível enviar automaticamente. Use o botão: abre o WhatsApp com a mensagem pronta, é só tocar em Enviar.'
+                    : 'Abre o WhatsApp com a mensagem de confirmação pronta (dia, horário, código e link). É só tocar em Enviar.'}
+            </p>
+          </div>
+          {waConfirm && (
+            <a href={waConfirm} target="_blank" rel="noopener noreferrer"
+              className={whats === 'ok' ? 'btn-outline btn-sm shrink-0' : 'btn shrink-0 bg-[#2f6b3a] px-6 py-3.5 text-white hover:bg-[#25572e]'}>
+              <Send className="size-4" /> {whats === 'ok' ? 'Enviar de novo' : 'Avisar cliente no WhatsApp'}
+            </a>
+          )}
+        </section>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-5">

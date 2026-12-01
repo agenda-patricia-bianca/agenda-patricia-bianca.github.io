@@ -155,6 +155,41 @@ painel lista o que ainda falta).
 - **Regras do salão:** numere cada regra (`1.`, `2.`…) e, se quiser, use `Título: texto` para exibi-las como lista.
 - **Sinal:** o valor em *Confirmação e sinal* aparece nos serviços, no resumo do agendamento e na confirmação (apenas informativo).
 
+### Avisos
+- **Nova solicitação → e-mail para a proprietária** (via [Resend](https://resend.com), opcional). Cadastre na
+  Vercel `RESEND_API_KEY` e `NOTIFY_EMAIL` (veja `.env.example`). Sem domínio próprio verificado no Resend, o
+  remetente `onboarding@resend.dev` só entrega para o e-mail dono da conta Resend. O envio acontece depois da
+  resposta à cliente e nunca impede o agendamento.
+- **Pedido recebido → mensagem pronta para a cliente:** no e-mail e no painel, o botão de WhatsApp já abre com o resumo do pedido e o valor do sinal (se configurado em Configurações).
+- **Confirmação → WhatsApp em 1 toque para a cliente:** ao confirmar no painel, aparece "Avisar cliente no
+  WhatsApp" com a mensagem pronta (dia, horário, código, endereço e link do agendamento).
+- **WhatsApp automático (API oficial da Meta, opcional):** com `WHATSAPP_TOKEN` e `WHATSAPP_PHONE_NUMBER_ID`
+  configurados, a proprietária recebe cada nova solicitação no `WHATSAPP_OWNER_NUMBER` e a cliente recebe a
+  confirmação sozinha ao clicar em **Confirmar** (ou na hora, se a confirmação automática estiver ligada). O painel
+  mostra se o envio deu certo; se falhar, o botão de 1 toque continua disponível.
+
+  Modelos a cadastrar no WhatsApp Manager (categoria **Utilidade**, idioma **Português (BR)**):
+
+  `nova_solicitacao`
+  ```
+  Nova solicitação de horário pelo site.
+  Cliente: {{1}}
+  Procedimento: {{2}}
+  Data: {{3}}
+  WhatsApp: {{4}}
+  Código: {{5}}
+  Confirme no painel: {{6}}
+  Aviso automático da agenda online.
+  ```
+
+  `agendamento_confirmado`
+  ```
+  Olá, {{1}}! Seu horário de {{2}} está confirmado para {{3}}.
+  Código do agendamento: {{4}}.
+  Para acompanhar, remarcar ou cancelar, acesse: {{5}}
+  Até breve!
+  ```
+
 ---
 
 ## 5. Estrutura

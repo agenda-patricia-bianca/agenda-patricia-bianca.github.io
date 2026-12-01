@@ -1,7 +1,10 @@
 'use server';
 import { z } from 'zod';
+import { after } from 'next/server';
 import { serviceClient } from '@/lib/supabase/service';
-import { getSettings } from '@/lib/public-data';
+import { getActiveServices, getSettings } from '@/lib/public-data';
+import { notifyNewBooking } from '@/lib/notify';
+import { whatsappConfirmedToClient, whatsappNewBookingToOwner } from '@/lib/whatsapp';
 import { allow, hashKey, requesterKey } from '@/lib/rate-limit';
 import { bookingSchema, firstError, isoDate, uuid } from '@/lib/validation';
 import { friendlyError, type ActionResult } from '@/lib/errors';
@@ -65,6 +68,30 @@ export async function submitBooking(raw: unknown): Promise<ActionResult<{ token:
     });
     if (error) throw error;
     const r = data as { token: string; code: string };
+    // Aviso por e-mail para a proprietária, depois de responder à cliente (não atrasa nem quebra o agendamento).
+    after(async () => {
+      try {
+        const [settings, services] = await Promise.all([getSettings(), getActiveServices()]);
+        const service = services.find((s) => s.id === input.serviceId) ?? null;
+        const serviceName = service?.name ?? 'Procedimento';
+        await Promise.all([
+          notifyNewBooking({
+            code: r.code, name: input.name, phone: input.phone, notes: input.notes, startsAt: input.startsAt,
+            autoConfirmed: settings.auto_confirm, service, deposit: settings.deposit_amount,
+          }),
+          whatsappNewBookingToOwner({ name: input.name, phone: input.phone, serviceName, startsAt: input.startsAt, code: r.code }),
+          // Com confirmação automática ligada, a cliente já recebe a confirmação.
+          settings.auto_confirm
+            ? whatsappConfirmedToClient({
+                firstName: input.name.split(' ')[0], phone: input.phone, serviceName,
+                startsAt: input.startsAt, code: r.code, token: r.token,
+              })
+            : Promise.resolve(false),
+        ]);
+      } catch {
+        console.error('[aviso] falha ao preparar o e-mail de novo agendamento');
+      }
+    });
     return { ok: true, data: { token: r.token, code: r.code } };
   } catch (e) {
     return { ok: false, error: friendlyError(e) };

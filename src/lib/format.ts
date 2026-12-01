@@ -109,6 +109,48 @@ export function maskPhone(v: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
+/** Mensagem pronta para responder a uma solicitação ainda não confirmada (enviada pela profissional). */
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export function pendingRequestMessage(p: {
+  firstName: string; serviceName: string; startsAt: string; code: string; deposit?: string | number | null;
+}) {
+  const deposit = p.deposit != null && Number(p.deposit) > 0 ? formatBRL(p.deposit) : null;
+  return [
+    `Oi, ${p.firstName}! 💅✨`,
+    'Que alegria receber o seu pedido!',
+    '',
+    'Já anotei tudo por aqui:',
+    `💖 ${p.serviceName}`,
+    `🗓️ ${capitalize(formatDateLong(p.startsAt))}`,
+    `⏰ ${formatTime(p.startsAt)}`,
+    `Código: ${p.code}`,
+    '',
+    ...(deposit
+      ? [`Para garantir o seu horário, o sinal é de ${deposit} (descontado do valor do procedimento). Assim que eu receber, confirmo tudo, tá? 🤍`]
+      : ['Daqui a pouquinho eu confirmo o seu horário, tá? 🤍']),
+  ].join('\n');
+}
+
+/** Mensagem de confirmação (enviada pela profissional depois de confirmar no painel). */
+export function confirmedMessage(p: {
+  firstName: string; serviceName: string; startsAt: string; code: string; address?: string | null; link?: string | null;
+}) {
+  return [
+    `Oi, ${p.firstName}! 🤍`,
+    'Seu horário está confirmadíssimo! ✨',
+    '',
+    `💅 ${p.serviceName}`,
+    `🗓️ ${capitalize(formatDateLong(p.startsAt))}`,
+    `⏰ ${formatTime(p.startsAt)}`,
+    `Código: ${p.code}`,
+    ...(p.address ? [`📍 ${p.address}`] : []),
+    ...(p.link ? ['', `Se precisar acompanhar, remarcar ou cancelar, é só acessar: ${p.link}`] : []),
+    '',
+    'Mal posso esperar pra deixar suas unhas lindas! Até lá 💕',
+  ].join('\n');
+}
+
 export function whatsappLink(number: string | null | undefined, text?: string) {
   if (!number) return null;
   const q = text ? `?text=${encodeURIComponent(text)}` : '';

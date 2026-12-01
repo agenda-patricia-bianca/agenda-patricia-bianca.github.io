@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { requireAdminAction } from '@/lib/auth';
 import { friendlyError, type ActionResult } from '@/lib/errors';
+import { whatsappAutoEnabled, whatsappConfirmedToClient } from '@/lib/whatsapp';
 import { spToISO, spDate } from '@/lib/format';
 import { firstError, hhmm, isoDate, moneyField, nameField, optionalText, phoneField, uuid } from '@/lib/validation';
 
@@ -101,16 +102,38 @@ export async function createAppointmentAction(_: unknown, form: FormData): Promi
 const STATUS = z.enum(['pending', 'confirmed', 'completed', 'cancelled', 'no_show']);
 
 export async function setStatusAction(id: string, _: unknown, form: FormData): Promise<ActionResult> {
+  let whatsResult: 'ok' | 'falhou' | null = null;
   try {
     const ctx = await requireAdminAction();
     const status = STATUS.parse(form.get('status'));
     const reason = optionalText(300).parse(form.get('reason'));
     const { error } = await ctx.supabase.rpc('admin_set_status', { p_id: uuid.parse(id), p_status: status, p_reason: reason });
     if (error) throw error;
-    return done(id);
+
+    // Confirmou: avisa a cliente automaticamente pelo WhatsApp (se a API estiver configurada).
+    if (status === 'confirmed' && whatsappAutoEnabled()) {
+      const { data } = await ctx.supabase.from('appointments')
+        .select('code,service_name,starts_at,public_token,booked_name,clients(name,phone)')
+        .eq('id', id).maybeSingle();
+      const a = data as unknown as {
+        code: string; service_name: string; starts_at: string; public_token: string | null; booked_name: string;
+        clients: { name: string; phone: string | null } | null;
+      } | null;
+      const sent = a
+        ? await whatsappConfirmedToClient({
+            firstName: (a.clients?.name ?? a.booked_name).split(' ')[0], phone: a.clients?.phone ?? null,
+            serviceName: a.service_name, startsAt: a.starts_at, code: a.code, token: a.public_token,
+          })
+        : false;
+      whatsResult = sent ? 'ok' : 'falhou';
+    }
+    if (!whatsResult) return done(id);
   } catch (e) {
     return { ok: false, error: friendlyError(e) };
   }
+  // Fora do try: redirect() funciona lançando uma exceção interna do Next.
+  revalidatePath('/admin', 'layout');
+  redirect(`/admin/agendamentos/${id}?whats=${whatsResult}`);
 }
 
 export async function rescheduleAction(id: string, _: unknown, form: FormData): Promise<ActionResult> {
