@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import '@fontsource-variable/outfit';
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/playfair-display/wght-italic.css';
+import '@fontsource/great-vibes';
 import '@fontsource-variable/jost';
 import './globals.css';
 
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#fdfaf4',
+  themeColor: '#FCF2EA',
   width: 'device-width',
   initialScale: 1,
 };

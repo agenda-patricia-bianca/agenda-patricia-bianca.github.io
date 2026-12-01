@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CalendarHeart, Clock, Flower2, Info, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarHeart, Clock, Info, MapPin, Sparkles } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
 import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
@@ -67,27 +67,27 @@ export default async function HomePage() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 md:grid-cols-[1fr_1.05fr] md:gap-14 md:pt-16 md:pb-24">
             {/* imagem / cartão da marca */}
             <div className="animate-fade-in relative order-2 mx-auto w-full max-w-[21rem] md:order-1 md:max-w-md">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-hot via-rose to-blush shadow-soft">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[1.5rem] bg-gradient-to-b from-porcelain via-nude/70 to-rose/80 shadow-soft ring-1 ring-gold/30">
                 {hero ? (
                   <Image src={hero} alt={`Unhas feitas por ${settings.business_name}`} fill priority
                     sizes="(max-width: 768px) 88vw, 448px" className="object-cover" />
                 ) : (
                   <div aria-hidden className="flex h-full flex-col items-center justify-center gap-4 text-white">
                     <div className="grid size-32 place-items-center rounded-full bg-white/20 ring-1 ring-white/50 backdrop-blur-sm">
-                      <Flower2 className="size-14" strokeWidth={1.4} />
+                      <span className="font-script text-6xl">PB</span>
                     </div>
-                    <span className="font-display text-4xl font-bold tracking-tight lowercase">{firstName}</span>
+                    <span className="font-script text-5xl">{firstName}</span>
                     <span className="text-xs font-semibold tracking-[0.3em] uppercase opacity-90">nail designer</span>
                   </div>
                 )}
               </div>
               {featured[0] && (
-                <span aria-hidden className="absolute -top-3 -left-3 animate-float rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-deep shadow-card md:-left-6">
+                <span aria-hidden className="absolute -top-3 -left-3 animate-float rounded-full border border-gold/40 bg-white px-4 py-2 text-sm font-medium text-ink shadow-card md:-left-6">
                   ✨ {featured[0].name}
                 </span>
               )}
               {featured[1] && (
-                <span aria-hidden className="absolute -right-2 bottom-16 animate-float rounded-full bg-white px-4 py-2 text-sm font-semibold text-rose-deep shadow-card [animation-delay:1.5s] md:-right-6">
+                <span aria-hidden className="absolute -right-2 bottom-16 animate-float rounded-full border border-gold/40 bg-white px-4 py-2 text-sm font-medium text-ink shadow-card [animation-delay:1.5s] md:-right-6">
                   💅 {featured[1].name}
                 </span>
               )}
@@ -102,10 +102,10 @@ export default async function HomePage() {
 
             {/* texto */}
             <div className="animate-fade-up order-1 text-center md:order-2 md:text-left">
-              <p className="eyebrow"><Flower2 aria-hidden className="size-3.5" /> {settings.business_name} · Nail designer</p>
-              <h1 className="mt-6 font-display text-[2.9rem] leading-[0.98] font-extrabold tracking-tight text-ink sm:text-6xl md:text-[4.6rem]">
+              <p className="eyebrow"><span aria-hidden className="hidden h-px w-8 bg-gold md:inline-block" /> {settings.business_name} · Nail designer</p>
+              <h1 className="mt-6 font-display text-[3rem] leading-[1.02] font-medium text-ink sm:text-6xl md:text-[4.8rem]">
                 {words.join(' ')}{words.length > 0 && ' '}
-                <span className="bg-gradient-to-r from-hot to-rose-deep bg-clip-text text-transparent">{lastWord}</span>
+                <span className="font-display text-rose-deep italic">{lastWord}</span>
               </h1>
               <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-cocoa md:mx-0">
                 Escolha o procedimento, veja os horários livres e reserve online em poucos toques.
@@ -114,11 +114,11 @@ export default async function HomePage() {
 
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
                 {settings.booking_enabled ? (
-                  <Link href="/agendar" className="btn-rose w-full px-8 py-4 text-base sm:w-auto">
+                  <Link href="/agendar" className="btn-rose w-full px-8 py-4 sm:w-auto">
                     <CalendarHeart className="size-5" strokeWidth={1.8} /> Agendar horário
                   </Link>
                 ) : wa ? (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-rose w-full px-8 py-4 text-base sm:w-auto">
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-rose w-full px-8 py-4 sm:w-auto">
                     <WhatsAppIcon className="size-5" /> Agendar pelo WhatsApp
                   </a>
                 ) : null}
@@ -132,12 +132,12 @@ export default async function HomePage() {
               {(services.length > 0 || deposit) && (
                 <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm md:justify-start">
                   {services.length > 0 && (
-                    <li className="rounded-full bg-white px-4 py-2 font-medium text-cocoa shadow-card">
+                    <li className="rounded-full border border-line bg-white/70 px-4 py-2 text-cocoa">
                       <span className="font-bold text-rose-deep">{services.length}</span> {services.length === 1 ? 'procedimento' : 'procedimentos'}
                     </li>
                   )}
                   {deposit && (
-                    <li className="rounded-full bg-white px-4 py-2 font-medium text-cocoa shadow-card">
+                    <li className="rounded-full border border-line bg-white/70 px-4 py-2 text-cocoa">
                       Sinal <span className="font-bold text-rose-deep">{formatBRL(deposit)}</span>, descontado do total
                     </li>
                   )}
@@ -204,7 +204,7 @@ export default async function HomePage() {
                             ) : (
                               <Sparkles aria-hidden className="absolute right-6 bottom-5 size-14 text-white/70" strokeWidth={1.2} />
                             )}
-                            <span aria-hidden className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-display text-sm font-bold text-rose-deep">
+                            <span aria-hidden className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-display text-sm font-medium text-rose-deep italic">
                               {String(i + 1).padStart(2, '0')}
                             </span>
                             <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-ink/75 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
@@ -217,7 +217,7 @@ export default async function HomePage() {
                             <div className="mt-auto flex items-end justify-between gap-3 pt-5">
                               <p>
                                 <span className="block text-[0.65rem] font-semibold tracking-[0.14em] text-muted uppercase">Valor</span>
-                                <span className="font-display text-2xl font-bold text-rose-deep">{formatBRL(s.price)}</span>
+                                <span className="font-display text-2xl font-medium text-ink">{formatBRL(s.price)}</span>
                               </p>
                               {settings.booking_enabled && (
                                 <Link href={`/agendar?servico=${s.id}`} aria-label={`Agendar ${s.name}`} className="btn-primary btn-sm">
@@ -247,12 +247,12 @@ export default async function HomePage() {
 
         {/* ---------------- COMO FUNCIONA ---------------- */}
         {canBook && (
-          <section aria-labelledby="como-funciona" className="relative overflow-hidden bg-gradient-to-br from-rose-deep via-[#86621f] to-hot text-white">
-            <div aria-hidden className="absolute -top-20 -right-20 size-72 rounded-full bg-white/10" />
-            <div aria-hidden className="absolute -bottom-24 -left-16 size-64 rounded-full bg-white/10" />
+          <section aria-labelledby="como-funciona" className="relative overflow-hidden bg-ink text-white">
+            <div aria-hidden className="absolute -top-24 -right-24 size-72 rounded-full border border-rose/25" />
+            <div aria-hidden className="absolute -bottom-28 -left-20 size-64 rounded-full border border-rose/20" />
             <div className="relative mx-auto max-w-5xl px-6 py-16 md:py-20">
               <Reveal className="text-center">
-                <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase">Agendamento online</p>
+                <p className="text-[0.7rem] font-medium tracking-[0.32em] text-rose uppercase">Agendamento online</p>
                 <h2 id="como-funciona" className="display mt-4 text-3xl md:text-4xl">Como funciona</h2>
               </Reveal>
               <ol className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
@@ -267,10 +267,10 @@ export default async function HomePage() {
                   },
                 ].map((s, i) => (
                   <li key={s.t}>
-                    <Reveal delay={i * 90} className="h-full rounded-[1.75rem] bg-white/12 p-6 ring-1 ring-white/25 backdrop-blur-sm">
-                      <span className="grid size-11 place-items-center rounded-full bg-white font-display text-lg font-bold text-rose-deep" aria-hidden>{i + 1}</span>
-                      <p className="mt-4 text-lg font-semibold">{s.t}</p>
-                      <p className="mt-1.5 text-sm leading-relaxed text-white/85">{s.d}</p>
+                    <Reveal delay={i * 90} className="h-full rounded-xl2 bg-white/[0.04] p-6 ring-1 ring-rose/30">
+                      <span className="grid size-11 place-items-center rounded-full border border-rose font-display text-lg text-rose italic" aria-hidden>{i + 1}</span>
+                      <p className="mt-4 font-display text-xl">{s.t}</p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-white/75">{s.d}</p>
                     </Reveal>
                   </li>
                 ))}
@@ -337,9 +337,9 @@ export default async function HomePage() {
                   {rules.map((r, i) => (
                     <li key={`${r.number}-${i}`}>
                       <Reveal delay={Math.min(i, 5) * 50} className="flex h-full gap-4 rounded-3xl bg-porcelain/70 p-5 md:p-6">
-                        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-hot to-rose-deep font-display text-base font-bold text-white tabular-nums">{r.number}</span>
+                        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full border border-gold bg-white font-display text-base text-rose-deep italic tabular-nums">{r.number}</span>
                         <div className="min-w-0 text-[0.95rem] leading-relaxed text-cocoa">
-                          {r.title && <p className="font-display text-lg font-semibold text-ink">{r.title}</p>}
+                          {r.title && <p className="font-display text-lg text-ink">{r.title}</p>}
                           <p className={`whitespace-pre-line ${r.title ? 'mt-1' : ''}`}>{r.body}</p>
                         </div>
                       </Reveal>
@@ -407,21 +407,21 @@ export default async function HomePage() {
         {/* ---------------- CHAMADA FINAL ---------------- */}
         {(settings.booking_enabled || wa) && (
           <section className="bg-ivory px-5 pb-20 md:pb-28">
-            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-hot via-[#8a6524] to-rose-deep px-6 py-16 text-center text-white shadow-soft md:py-20">
-              <div aria-hidden className="absolute -bottom-24 -left-20 size-72 rounded-full bg-white/10" />
-              <div aria-hidden className="absolute -top-14 right-6 size-40 rounded-full bg-white/10" />
+            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-xl2 bg-ink px-6 py-16 text-center text-white shadow-soft ring-1 ring-gold/40 md:py-20">
+              <div aria-hidden className="absolute -bottom-24 -left-20 size-72 rounded-full border border-rose/25" />
+              <div aria-hidden className="absolute -top-14 right-6 size-40 rounded-full border border-rose/20" />
               <div className="relative">
-                <p className="inline-flex rounded-full bg-white/20 px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase">Seu momento ✨</p>
+                <p className="text-[0.7rem] font-medium tracking-[0.32em] text-rose uppercase">Seu momento</p>
                 <h2 className="display mt-4 text-4xl md:text-5xl">Reserve seu horário</h2>
-                <p className="mx-auto mt-4 max-w-md text-white/90">
+                <p className="mx-auto mt-4 max-w-md text-white/75">
                   {settings.booking_enabled ? 'Escolha o procedimento, o dia e o horário em poucos toques.' : 'Fale comigo pelo WhatsApp para combinar seu horário.'}
                 </p>
                 {settings.booking_enabled ? (
-                  <Link href="/agendar" className="btn-light mt-8 px-8 py-4 text-base shadow-soft">
+                  <Link href="/agendar" className="btn-primary mt-8 px-8 py-4">
                     <CalendarHeart className="size-5" strokeWidth={1.8} /> Agendar horário
                   </Link>
                 ) : wa ? (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-light mt-8 px-8 py-4 text-base shadow-soft">
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary mt-8 px-8 py-4">
                     <WhatsAppIcon className="size-5" /> Falar no WhatsApp
                   </a>
                 ) : null}

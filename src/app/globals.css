@@ -1,29 +1,34 @@
 @import 'tailwindcss';
 
-/* Patrícia Bianca · tema "branco e dourado" (como a arte da tabela de valores) */
+/* Patrícia Bianca · paleta oficial (dourado, champagne, perolado). Contraste AA conferido nos textos. */
 @theme {
-  --color-ivory: #fdfaf4;
-  --color-porcelain: #f8efe1;
-  --color-nude: #f2e4cc;
-  --color-blush: #e9d3a8;
-  --color-rose: #cfa64e;
-  --color-rose-deep: #7d5a1e; /* dourado escuro: AA sobre branco e creme */
-  --color-hot: #96702e; /* dourado médio: AA com texto branco */
-  --color-berry: #5e4214;
-  --color-taupe: #8a6a2e;
-  --color-ink: #2b2217;
-  --color-cocoa: #5a4a35;
-  --color-muted: #7d6c56;
-  --color-line: #eee2cc;
-  --color-sand: #faf4ea;
+  --color-white: #FEFDFC;      /* branco perolado: fundo dos cartões */
+  --color-ivory: #FCF2EA;      /* off-white: fundo principal */
+  --color-porcelain: #F4E6D6;  /* champagne claro */
+  --color-sand: #F8ECE0;
+  --color-nude: #E0B29B;       /* nude rosado */
+  --color-blush: #DACABE;      /* bege suave */
+  --color-rosegold: #C7957C;   /* rosé gold */
+  --color-rose: #C5A15A;       /* dourado champagne: ícones e detalhes */
+  --color-gold: #B58A3A;       /* dourado clássico: botões */
+  --color-gold-dark: #8F6B2D;  /* botões ao passar o mouse */
+  --color-rose-deep: #80602B;  /* dourado para TEXTO (AA sobre off-white e champagne) */
+  --color-hot: #8F6B2D;        /* dourado escuro: fundos com texto claro */
+  --color-berry: #6E5222;
+  --color-taupe: #7D5F4E;      /* marrom sofisticado */
+  --color-ink: #171313;        /* preto elegante: títulos */
+  --color-cocoa: #7D5F4E;      /* textos secundários */
+  --color-muted: #7D5F4E;
+  --color-line: #DACABE;       /* bordas */
 
-  --font-display: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Playfair Display Variable', 'Playfair Display', Georgia, serif;
+  --font-script: 'Great Vibes', 'Playfair Display Variable', cursive;
   --font-sans: 'Jost Variable', 'Jost', ui-sans-serif, system-ui, sans-serif;
 
-  --radius-xl2: 1.5rem;
-  --shadow-soft: 0 18px 50px -20px rgb(125 90 30 / 0.35);
-  --shadow-card: 0 1px 2px rgb(43 34 23 / 0.04), 0 12px 30px -14px rgb(125 90 30 / 0.22);
-  --shadow-pink: 0 12px 28px -10px rgb(125 90 30 / 0.55);
+  --radius-xl2: 1rem;
+  --shadow-soft: 0 24px 60px -30px rgb(125 95 78 / 0.45);
+  --shadow-card: 0 1px 2px rgb(23 19 19 / 0.04), 0 14px 34px -20px rgb(125 95 78 / 0.35);
+  --shadow-pink: 0 12px 26px -14px rgb(181 138 58 / 0.6);
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.5s ease both;
@@ -69,49 +74,49 @@
 }
 
 @utility display {
-  @apply font-display font-bold tracking-tight;
+  @apply font-display font-medium tracking-normal;
 }
 @utility eyebrow {
-  @apply inline-flex items-center gap-1.5 rounded-full bg-porcelain px-3 py-1 text-[0.68rem] font-semibold tracking-[0.16em] uppercase text-rose-deep;
+  @apply inline-flex items-center gap-2 text-[0.7rem] font-medium tracking-[0.32em] uppercase text-rose-deep;
 }
 @utility hairline {
-  @apply h-1 w-12 rounded-full bg-gradient-to-r from-hot to-rose-deep;
+  @apply h-px w-20 bg-gold;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-[0.82rem] font-medium tracking-[0.14em] uppercase transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-rose-deep text-white shadow-pink hover:bg-berry active:scale-[0.98];
+  @apply btn bg-gold text-ink shadow-pink hover:bg-gold-dark hover:text-white active:scale-[0.98];
 }
 @utility btn-rose {
-  @apply btn bg-gradient-to-r from-hot to-rose-deep text-white shadow-pink hover:brightness-110 active:scale-[0.98];
+  @apply btn bg-gold text-ink shadow-pink hover:bg-gold-dark hover:text-white active:scale-[0.98];
 }
 @utility btn-outline {
-  @apply btn border-2 border-rose/35 bg-white text-rose-deep hover:border-rose-deep hover:bg-porcelain;
+  @apply btn border border-gold/70 bg-white/70 text-ink hover:border-gold hover:bg-porcelain;
 }
 @utility btn-ghost {
   @apply btn px-4 text-cocoa hover:bg-porcelain;
 }
 @utility btn-light {
-  @apply btn bg-white text-rose-deep hover:bg-porcelain active:scale-[0.98];
+  @apply btn bg-white text-ink hover:bg-porcelain active:scale-[0.98];
 }
 @utility link-quiet {
-  @apply inline-flex items-center gap-1 text-sm font-medium text-rose-deep underline-offset-4 transition hover:text-berry hover:underline;
+  @apply inline-flex items-center gap-1 text-sm font-medium text-rose-deep underline-offset-4 transition hover:text-ink hover:underline;
 }
 @utility section-y {
   @apply py-20 md:py-28;
 }
 @utility btn-sm {
-  @apply px-4 py-2 text-sm;
+  @apply px-5 py-2 text-[0.72rem];
 }
 @utility card {
-  @apply rounded-xl2 border border-line/80 bg-white shadow-card;
+  @apply rounded-xl2 border border-line/70 bg-white shadow-card;
 }
 @utility field {
-  @apply w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition focus:border-rose focus:outline-none focus:ring-4 focus:ring-blush/50;
+  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/15;
 }
 @utility label {
-  @apply mb-1.5 block text-xs font-semibold tracking-[0.1em] uppercase text-cocoa;
+  @apply mb-1.5 block text-xs font-medium tracking-[0.14em] uppercase text-cocoa;
 }
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-medium whitespace-nowrap;

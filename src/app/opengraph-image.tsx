@@ -11,15 +11,15 @@ export default function OpengraphImage() {
       <div
         style={{
           width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          background: '#fdfaf4', color: '#2b2217', fontFamily: 'serif',
+          background: '#FCF2EA', color: '#171313', fontFamily: 'serif',
         }}
       >
-        <div style={{ display: 'flex', width: 180, height: 180, borderRadius: 999, border: '2px solid #cfa64e', alignItems: 'center', justifyContent: 'center', fontSize: 72, letterSpacing: 6 }}>
+        <div style={{ display: 'flex', width: 180, height: 180, borderRadius: 999, border: '2px solid #B58A3A', alignItems: 'center', justifyContent: 'center', fontSize: 72, letterSpacing: 6 }}>
           PB
         </div>
         <div style={{ marginTop: 48, fontSize: 76, letterSpacing: 18, textTransform: 'uppercase' }}>Patrícia Bianca</div>
-        <div style={{ marginTop: 18, fontSize: 28, letterSpacing: 14, textTransform: 'uppercase', color: '#8a6a2e' }}>Nail designer</div>
-        <div style={{ marginTop: 40, width: 120, height: 2, background: '#cfa64e' }} />
+        <div style={{ marginTop: 18, fontSize: 28, letterSpacing: 14, textTransform: 'uppercase', color: '#7D5F4E' }}>Nail designer</div>
+        <div style={{ marginTop: 40, width: 120, height: 2, background: '#B58A3A' }} />
       </div>
     ),
     size,
