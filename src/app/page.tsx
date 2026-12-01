@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CalendarHeart, Clock, Info, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarHeart, Clock, Grid3x3, Info, MapPin, Sparkles } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
 import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
@@ -10,7 +10,6 @@ import { Reveal } from '@/components/site/reveal';
 import { SetupNotice } from '@/components/site/setup-notice';
 import { SiteFooter, SiteHeader, type NavItem } from '@/components/site/chrome';
 import type { BusinessHour } from '@/lib/types';
-import instagramPerfil from '@/assets/instagram-perfil.webp';
 
 export default async function HomePage() {
   if (!isConfigured()) return <SetupNotice />;
@@ -289,7 +288,21 @@ export default async function HomePage() {
                 <h2 className="display mt-4 text-4xl md:text-5xl">Trabalhos</h2>
                 <div className="hairline mx-auto mt-5" />
               </Reveal>
-              {gallery.length > 0 ? (
+              {ig ? (
+                <InstagramShowcase
+                  url={ig}
+                  handle={igHandle}
+                  name={settings.business_name}
+                  avatar={aboutImg ?? hero}
+                  tagline={tagline}
+                  address={address}
+                  highlights={services.filter((sv) => sv.image_url).slice(0, 6).map((sv) => ({ label: sv.name, image: sv.image_url as string }))}
+                  posts={(gallery.length > 0
+                    ? gallery.map((g) => ({ image: g.image_url, alt: text(g.alt_text) ?? `Trabalho de unhas de ${settings.business_name}` }))
+                    : services.filter((sv) => sv.image_url).map((sv) => ({ image: sv.image_url as string, alt: `${sv.name} feito por ${settings.business_name}` }))
+                  ).slice(0, 9)}
+                />
+              ) : gallery.length > 0 ? (
                 <ul className="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
                   {gallery.map((g, i) => (
                     <li key={g.id} className={i === 0 && gallery.length >= 5 ? 'col-span-2 row-span-2 md:col-span-1 md:row-span-1 lg:col-span-2 lg:row-span-2' : ''}>
@@ -305,28 +318,9 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
-              ) : !ig ? (
+              ) : (
                 <Reveal className="mx-auto mt-10 max-w-md text-center">
-                  <p className="text-cocoa">Os trabalhos mais recentes estão publicados no Instagram.</p>
-                </Reveal>
-              ) : null}
-              {ig && (
-                <Reveal className="mx-auto mt-12 max-w-4xl text-center">
-                  <a href={ig} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o Instagram ${igHandle ?? ''} (abre em nova aba)`}
-                    className="group block overflow-hidden rounded-xl2 bg-ink p-2 shadow-soft ring-1 ring-gold/40 transition duration-500 hover:-translate-y-1 hover:ring-gold">
-                    <Image src={instagramPerfil} alt={`Perfil ${igHandle ?? ''} no Instagram, com fotos de trabalhos de unhas`}
-                      sizes="(max-width: 896px) 100vw, 896px" placeholder="blur"
-                      className="h-auto w-full rounded-[0.6rem] transition duration-700 group-hover:opacity-95" />
-                  </a>
-                  <p className="mx-auto mt-8 max-w-xl font-display text-2xl leading-snug text-ink md:text-[1.7rem]">
-                    Inspire-se com os trabalhos mais recentes <span className="text-rose-deep italic">e venha se encantar</span>
-                  </p>
-                  <p className="mx-auto mt-3 max-w-lg text-cocoa">
-                    No Instagram tem novidades toda semana: alongamentos, esmaltações e decorações feitas com carinho. Siga e acompanhe!
-                  </p>
-                  <a href={ig} target="_blank" rel="noopener noreferrer" className="btn-rose mt-7">
-                    <InstagramIcon className="size-4" /> {igHandle ? `Visitar ${igHandle}` : 'Visitar o Instagram'}
-                  </a>
+                  <p className="text-cocoa">Os trabalhos mais recentes serão publicados aqui em breve.</p>
                 </Reveal>
               )}
             </div>
@@ -487,4 +481,106 @@ function MobileBar({ whatsapp, bookingEnabled }: { whatsapp: string | null; book
       </div>
     </div>
   );
+}
+
+type IgItem = { image: string; alt: string };
+
+/** Vitrine no estilo de um perfil do Instagram, no visual do site. Tudo leva ao perfil real. */
+function InstagramShowcase({ url, handle, name, avatar, tagline, address, highlights, posts }: {
+  url: string; handle: string | null; name: string; avatar: string | null; tagline: string | null; address: string | null;
+  highlights: { label: string; image: string }[]; posts: IgItem[];
+}) {
+  const tiles = posts.length >= 3 ? posts.slice(0, posts.length - (posts.length % 3)) : posts;
+  const fill = Math.max(0, 3 - tiles.length);
+  const ext = { href: url, target: '_blank', rel: 'noopener noreferrer' } as const;
+  return (
+    <Reveal className="mx-auto mt-12 max-w-3xl">
+      <div className="card overflow-hidden ring-1 ring-gold/25">
+        {/* cabeçalho do perfil */}
+        <div className="flex flex-col items-center gap-6 px-6 pt-8 pb-6 text-center sm:flex-row sm:items-start sm:gap-8 sm:px-10 sm:text-left">
+          <a {...ext} aria-label={`Abrir o Instagram ${handle ?? ''}`} className="shrink-0 rounded-full bg-gradient-to-tr from-gold via-rose to-rosegold p-[3px] transition hover:scale-[1.03]">
+            <span className="block rounded-full bg-white p-[3px]">
+              <span className="relative block size-24 overflow-hidden rounded-full bg-porcelain sm:size-32">
+                {avatar ? <Image src={avatar} alt={`Foto de ${name}`} fill sizes="128px" className="object-cover" />
+                  : <span className="grid h-full place-items-center font-script text-4xl text-rose-deep">{initialsOf(name)}</span>}
+              </span>
+            </span>
+          </a>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap">
+              <a {...ext} className="flex items-center gap-2 text-lg font-medium text-ink hover:text-rose-deep">
+                <InstagramIcon className="size-5" /> {handle ?? 'Instagram'}
+              </a>
+              <a {...ext} className="btn-primary btn-sm">Seguir no Instagram</a>
+            </div>
+            <p className="mt-4 font-display text-lg text-ink">{name}</p>
+            <div className="mt-1 space-y-0.5 text-sm leading-relaxed text-cocoa">
+              {tagline && <p>{tagline} ✨</p>}
+              <p>Nail designer · alongamento, manicure e pedicure</p>
+              {address && <p className="flex items-center justify-center gap-1 sm:justify-start"><MapPin aria-hidden className="size-3.5 text-rose" /> {address}</p>}
+            </div>
+          </div>
+        </div>
+
+        {/* destaques */}
+        {highlights.length > 0 && (
+          <ul className="flex gap-5 overflow-x-auto px-6 pb-6 [scrollbar-width:none] sm:px-10 [&::-webkit-scrollbar]:hidden">
+            {highlights.map((h) => (
+              <li key={h.label} className="w-[4.6rem] shrink-0 text-center">
+                <a {...ext} className="group block">
+                  <span className="block rounded-full p-[2px] ring-1 ring-gold/50 transition group-hover:ring-gold">
+                    <span className="relative block aspect-square overflow-hidden rounded-full bg-porcelain">
+                      <Image src={h.image} alt="" fill sizes="72px" className="object-cover" />
+                    </span>
+                  </span>
+                  <span className="mt-1.5 block truncate text-[0.7rem] text-cocoa">{h.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* aba de publicações */}
+        <div className="flex justify-center border-t border-line/70">
+          <span className="-mt-px flex items-center gap-1.5 border-t border-ink px-4 pt-3 pb-2 text-[0.65rem] font-medium tracking-[0.2em] text-ink uppercase">
+            <Grid3x3 aria-hidden className="size-3.5" /> Publicações
+          </span>
+        </div>
+        <ul className="grid grid-cols-3 gap-0.5 bg-white">
+          {tiles.map((p, i) => (
+            <li key={i}>
+              <a {...ext} aria-label="Ver no Instagram" className="group relative block aspect-square overflow-hidden bg-porcelain">
+                <Image src={p.image} alt={p.alt} fill sizes="(max-width: 768px) 33vw, 256px" className="object-cover transition duration-700 group-hover:scale-105" />
+                <span aria-hidden className="absolute inset-0 grid place-items-center bg-ink/0 text-white opacity-0 transition group-hover:bg-ink/35 group-hover:opacity-100">
+                  <InstagramIcon className="size-6" />
+                </span>
+              </a>
+            </li>
+          ))}
+          {Array.from({ length: fill }).map((_, i) => (
+            <li key={`vazio-${i}`} aria-hidden className="relative aspect-square bg-gradient-to-br from-porcelain via-nude/60 to-rose/60">
+              <Sparkles className="absolute inset-0 m-auto size-8 text-white/80" strokeWidth={1.2} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-10 text-center">
+        <p className="mx-auto max-w-xl font-display text-2xl leading-snug text-ink md:text-[1.7rem]">
+          Inspire-se com os trabalhos mais recentes <span className="text-rose-deep italic">e venha se encantar</span>
+        </p>
+        <p className="mx-auto mt-3 max-w-lg text-cocoa">
+          No Instagram tem novidades toda semana: alongamentos, esmaltações e decorações feitas com carinho. Siga e acompanhe!
+        </p>
+        <a {...ext} className="btn-rose mt-7">
+          <InstagramIcon className="size-4" /> {handle ? `Visitar ${handle}` : 'Visitar o Instagram'}
+        </a>
+      </div>
+    </Reveal>
+  );
+}
+
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
