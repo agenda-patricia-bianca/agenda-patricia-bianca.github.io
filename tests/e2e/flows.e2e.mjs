@@ -107,7 +107,7 @@ test('site público renderiza com dados configurados e sem erros de CSP', async 
   await assert.doesNotReject(page.getByRole('heading', { name: /Patr[ií]cia/i }).first().waitFor());
   assert.ok(await page.getByText('Serviço Teste A').isVisible());
   assert.ok(await page.getByRole('link', { name: /Agendar horário/i }).first().isVisible());
-  assert.ok(await page.locator('a[href^="https://wa.me/5511999990000"]').first().count());
+  assert.ok(await page.locator('a[href^="https://api.whatsapp.com/send?phone=5511999990000"]').first().count());
   assert.ok(await page.locator('a[href="https://instagram.com/perfil_teste"]').first().count());
   await shot(page, '01-home-celular');
   const csp = (await page.request.get(APP)).headers()['content-security-policy'];
