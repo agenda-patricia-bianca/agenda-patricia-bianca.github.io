@@ -56,7 +56,7 @@ export async function notifyNewBooking(b: NewBooking) {
   // WhatsApp da cliente já com a mensagem pronta (a profissional pode editar antes de enviar).
   const msg = { firstName: b.name.split(' ')[0], serviceName: b.service?.name ?? 'atendimento', startsAt: b.startsAt, code: b.code };
   const waText = b.autoConfirmed ? confirmedMessage(msg) : pendingRequestMessage({ ...msg, deposit: b.deposit });
-  const wa = whatsappLink(`55${b.phone}`, waText) ?? `https://wa.me/55${b.phone}`;
+  const wa = whatsappLink(`55${b.phone}`, waText) ?? `https://api.whatsapp.com/send?phone=55${b.phone}`;
   const panel = cfg.site ? `${cfg.site}/admin` : '';
   const status = b.autoConfirmed ? 'Agendamento confirmado automaticamente' : 'Aguardando a sua confirmação';
   const svc = b.service;

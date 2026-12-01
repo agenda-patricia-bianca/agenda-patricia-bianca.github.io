@@ -151,10 +151,16 @@ export function confirmedMessage(p: {
   ].join('\n');
 }
 
+/**
+ * Link para abrir uma conversa no WhatsApp, com mensagem opcional.
+ * Usa api.whatsapp.com/send direto: o atalho wa.me redireciona e, nesse caminho,
+ * os emojis da mensagem chegam quebrados ("�"), principalmente no WhatsApp do computador.
+ */
 export function whatsappLink(number: string | null | undefined, text?: string) {
-  if (!number) return null;
-  const q = text ? `?text=${encodeURIComponent(text)}` : '';
-  return `https://wa.me/${number}${q}`;
+  const phone = (number ?? '').replace(/D/g, '');
+  if (!phone) return null;
+  const q = text ? `&text=${encodeURIComponent(text)}` : '';
+  return `https://api.whatsapp.com/send?phone=${phone}${q}`;
 }
 
 export const STATUS_LABEL: Record<string, string> = {
