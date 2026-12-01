@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check, ChevronRight, Clock, Info, Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 import { submitBooking } from '@/app/agendar/actions';
-import { formatBRL, formatDuration, formatPlainDate, formatTime, maskPhone, normalizePhone } from '@/lib/format';
+import { formatBRL, formatPlainDate, formatTime, maskPhone, normalizePhone, serviceDuration } from '@/lib/format';
 import type { Service } from '@/lib/types';
 import { DateSlotPicker } from './date-slot-picker';
 import { WhatsAppIcon } from '@/components/site/brand-icons';
@@ -202,7 +202,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
                       {s.description && <p className="mt-0.5 line-clamp-2 text-[0.82rem] text-cocoa">{s.description}</p>}
                       <p className="mt-1.5 flex items-center gap-3 text-sm">
                         <span className="font-bold text-rose-deep">{formatBRL(s.price)}</span>
-                        <span className="flex items-center gap-1 text-muted"><Clock aria-hidden className="size-3.5" />{formatDuration(s.duration_minutes)}</span>
+                        <span className="flex items-center gap-1 text-muted"><Clock aria-hidden className="size-3.5" />{serviceDuration(s)}</span>
                       </p>
                     </div>
                     <ChevronRight aria-hidden className="size-4 shrink-0 text-muted transition group-hover:translate-x-0.5" />
@@ -253,7 +253,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
           <div className="card mt-5 divide-y divide-line">
             <SummaryRow label="Procedimento" value={service.name} />
             <SummaryRow label="Data" value={formatPlainDate(date)} />
-            <SummaryRow label="Horário" value={`${formatTime(slot)} · ${formatDuration(service.duration_minutes)}`} />
+            <SummaryRow label="Horário" value={`${formatTime(slot)} · ${serviceDuration(service)}`} />
             <SummaryRow label="Valor" value={formatBRL(service.price)} strong />
             {deposit && <SummaryRow label="Sinal (descontado do valor)" value={formatBRL(deposit)} />}
           </div>
@@ -344,7 +344,7 @@ function ServiceSummary({ service }: { service: Service }) {
     <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-sm shadow-card">
       <span className="font-medium">{service.name}</span>
       <span className="flex shrink-0 items-center gap-3 text-cocoa">
-        <span className="flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{formatDuration(service.duration_minutes)}</span>
+        <span className="flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{serviceDuration(service)}</span>
         <span className="font-medium text-ink">{formatBRL(service.price)}</span>
       </span>
     </div>

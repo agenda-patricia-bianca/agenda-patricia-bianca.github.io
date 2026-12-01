@@ -32,7 +32,7 @@ export default async function ServicesPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{s.name}</p>
-                <p className="text-sm text-cocoa">{formatBRL(s.price)} · {formatDuration(s.duration_minutes)}</p>
+                <p className="text-sm text-cocoa">{formatBRL(s.price)} · {formatDuration(s.duration_minutes)}{s.duration_label ? ` (no site: ${s.duration_label})` : ''}</p>
                 {!s.is_active && (
                   <p className="mt-1 flex flex-wrap items-center gap-2">
                     <span className="chip bg-porcelain text-muted">Oculto do site</span>

@@ -11,6 +11,12 @@ export function formatDuration(minutes: number) {
   return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`;
 }
 
+/** Duração mostrada à cliente: o texto cadastrado (ex.: "2h30 a 3h") ou a duração da agenda. */
+export function serviceDuration(s: { duration_minutes: number; duration_label?: string | null }) {
+  const label = (s.duration_label ?? '').trim();
+  return label || formatDuration(s.duration_minutes);
+}
+
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, ...opts });
 const fTime = fmt({ hour: '2-digit', minute: '2-digit' });
 const fLong = fmt({ weekday: 'long', day: 'numeric', month: 'long' });

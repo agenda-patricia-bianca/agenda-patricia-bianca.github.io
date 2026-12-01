@@ -21,7 +21,7 @@ export const getSettings = cache(async (): Promise<Settings> => {
 export const getActiveServices = cache(async (): Promise<Service[]> => {
   const { data, error } = await serviceClient()
     .from('services')
-    .select('id,name,description,price,duration_minutes,image_url,is_active,display_order')
+    .select('id,name,description,price,duration_minutes,duration_label,image_url,is_active,display_order')
     .eq('is_active', true)
     .is('archived_at', null)
     .order('display_order')

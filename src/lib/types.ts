@@ -31,6 +31,8 @@ export type Service = {
   description: string | null;
   price: string;
   duration_minutes: number;
+  /** Texto opcional exibido no site (ex.: "2h30 a 3h"); a agenda usa duration_minutes. */
+  duration_label?: string | null;
   image_url: string | null;
   is_active: boolean;
   display_order: number;

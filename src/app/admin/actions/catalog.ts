@@ -87,6 +87,7 @@ const serviceSchema = z.object({
   description: optionalText(1000),
   price: moneyField,
   duration_minutes: z.coerce.number().int().min(5, 'Duração mínima de 5 minutos.').max(720, 'Duração máxima de 12 horas.'),
+  duration_label: optionalText(40),
   display_order: z.coerce.number().int().min(0).max(999).default(0),
   is_active: z.string().optional().transform((v) => v === 'on'),
 });
@@ -96,7 +97,7 @@ export async function saveServiceAction(id: string | null, _: unknown, form: For
     const ctx = await requireAdminAction({ owner: true });
     const parsed = serviceSchema.safeParse({
       name: form.get('name'), description: form.get('description'), price: form.get('price'),
-      duration_minutes: form.get('duration_minutes'), display_order: form.get('display_order') || 0,
+      duration_minutes: form.get('duration_minutes'), duration_label: form.get('duration_label'), display_order: form.get('display_order') || 0,
       is_active: form.get('is_active') ?? undefined,
     });
     if (!parsed.success) return { ok: false, error: firstError(parsed.error) };

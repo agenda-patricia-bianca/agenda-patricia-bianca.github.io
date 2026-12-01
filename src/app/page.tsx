@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarHeart, Clock, Flower2, Info, MapPin, Sparkles } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
-import { formatBRL, formatDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
+import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
 import { instagramHandle, parseRules, safeHttpsUrl, text } from '@/lib/site';
 import { InstagramIcon, WhatsAppIcon } from '@/components/site/brand-icons';
 import { Reveal } from '@/components/site/reveal';
@@ -208,7 +208,7 @@ export default async function HomePage() {
                               {String(i + 1).padStart(2, '0')}
                             </span>
                             <span className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-ink/75 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                              <Clock aria-hidden className="size-3.5" /> {formatDuration(s.duration_minutes)}
+                              <Clock aria-hidden className="size-3.5" /> {serviceDuration(s)}
                             </span>
                           </div>
                           <div className="flex flex-1 flex-col p-5">
