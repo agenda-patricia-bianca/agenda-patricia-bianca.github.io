@@ -198,7 +198,7 @@ export default async function HomePage() {
                     <li key={s.id}>
                       <Reveal delay={Math.min(i, 5) * 60} className="h-full">
                         <article className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-soft">
-                          <div className="relative h-36 overflow-hidden bg-gradient-to-br from-nude via-blush to-rose">
+                          <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-nude via-blush to-rose">
                             {s.image_url ? (
                               <Image src={s.image_url} alt="" fill sizes="(max-width: 640px) 100vw, 380px" className="object-cover transition duration-700 group-hover:scale-105" />
                             ) : (
