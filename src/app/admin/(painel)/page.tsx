@@ -166,10 +166,11 @@ type Supa = Awaited<ReturnType<typeof requireAdminPage>>['supabase'];
 
 /** Pendências de configuração que impedem o site de ficar completo (só leitura). */
 async function loadSetup(supabase: Supa) {
-  const [services, hours, settings] = await Promise.all([
+  const [services, hours, settings, pix] = await Promise.all([
     supabase.from('services').select('id').eq('is_active', true).is('archived_at', null).limit(1),
     supabase.from('business_hours').select('id').limit(1),
     supabase.from('settings').select('whatsapp_number,address_line,salon_rules,hero_image_url').eq('id', true).single(),
+    supabase.from('settings').select('deposit_amount,pix_key').eq('id', true).maybeSingle(),
   ]);
   const items: { label: string; href: string }[] = [];
   if (!hours.error && (hours.data ?? []).length === 0) items.push({ label: 'Cadastrar o expediente (sem isso não há horários no site)', href: '/admin/horarios' });
@@ -181,6 +182,8 @@ async function loadSetup(supabase: Supa) {
     if (!s.salon_rules) items.push({ label: 'Publicar as regras do salão', href: '/admin/configuracoes' });
     if (!s.hero_image_url) items.push({ label: 'Enviar a foto de capa do site', href: '/admin/configuracoes' });
   }
+  const p = pix.data as { deposit_amount: string | null; pix_key: string | null } | null;
+  if (p && Number(p.deposit_amount) > 0 && !p.pix_key) items.push({ label: 'Cadastrar a chave Pix para receber o sinal', href: '/admin/configuracoes' });
   return items;
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Check, CheckCheck, Phone, RotateCcw, Send, UserX, XCircle } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, Hourglass, Phone, QrCode, RotateCcw, Send, UserX, XCircle } from 'lucide-react';
 import { requireAdminPage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { uuid } from '@/lib/validation';
@@ -11,7 +11,7 @@ import {
 } from '@/lib/format';
 import type { Appointment, Payment } from '@/lib/types';
 import { describeAudit, type AuditRow } from '@/lib/audit';
-import { rescheduleAction, setStatusAction, updateAppointmentAction, voidPaymentAction } from '@/app/admin/actions/appointments';
+import { pixCheckAction, rescheduleAction, setStatusAction, updateAppointmentAction, voidPaymentAction } from '@/app/admin/actions/appointments';
 import { ActionForm, ConfirmSubmit, SubmitButton } from '@/components/admin/forms';
 import { PaymentBadge, StatusBadge } from '@/components/admin/badges';
 import { Section } from '@/components/admin/page-header';
@@ -69,6 +69,15 @@ export default async function AppointmentPage({ params, searchParams }: { params
   const active = a.status === 'pending' || a.status === 'confirmed';
   const statusForm = setStatusAction.bind(null, id);
 
+  // Sinal pelo Pix (só a proprietária confere e registra pagamentos).
+  const deposit = Number(a.deposit_due ?? 0);
+  const showPix = owner && active && deposit > 0 && a.pix_check !== 'received';
+  const pixForm = pixCheckAction.bind(null, id);
+  const waPixMissing = whatsappLink(phoneE164,
+    `Oi, ${firstName}! 💕
+Ainda não localizei o Pix do sinal de ${formatBRL(deposit)} do seu horário (${a.code}).
+Pode me mandar o comprovante por aqui, por favor? 🤍`);
+
   return (
     <div className="space-y-5">
       <Link href="/admin/agenda" className="inline-flex items-center gap-1 text-sm text-cocoa hover:text-ink"><ArrowLeft className="size-4" /> Agenda</Link>
@@ -112,6 +121,34 @@ export default async function AppointmentPage({ params, searchParams }: { params
               <Send className="size-4" /> {whats === 'ok' ? 'Enviar de novo' : 'Avisar cliente no WhatsApp'}
             </a>
           )}
+        </section>
+      )}
+
+      {showPix && (
+        <section id="pix" aria-labelledby="pix-title"
+          className={`rounded-2xl border p-5 ${a.pix_reported_at && !a.pix_check ? 'border-[#ecd29c] bg-[#fdf6e7]' : 'border-line bg-white'}`}>
+          <h2 id="pix-title" className="flex items-center gap-2 font-medium text-ink">
+            <QrCode className="size-4 text-rose-deep" aria-hidden /> Pix do sinal · {formatBRL(deposit)}
+          </h2>
+          <p className="mt-1 text-sm text-cocoa">
+            {a.pix_check === 'not_found'
+              ? 'Você marcou que o Pix não caiu. O horário continua pendente e a cliente vê o aviso no link dela.'
+              : a.pix_reported_at
+                ? `A cliente avisou que fez o Pix em ${formatDateTime(a.pix_reported_at)}. Confira no app do banco se o valor caiu.`
+                : 'A cliente ainda não avisou que fez o Pix.'}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <ActionForm action={pixForm} successMessage="Pix recebido."><input type="hidden" name="recebido" value="sim" />
+              <SubmitButton className="btn btn-sm bg-[#2f6b3a] text-white hover:bg-[#25572e]"><Check className="size-4" /> Pix caiu{a.status === 'pending' ? ' · confirmar horário' : ''}</SubmitButton></ActionForm>
+            {a.pix_reported_at && a.pix_check !== 'not_found' && (
+              <ActionForm action={pixForm}><input type="hidden" name="recebido" value="nao" />
+                <ConfirmSubmit className="btn-outline btn-sm"><Hourglass className="size-4" /> Não caiu</ConfirmSubmit></ActionForm>
+            )}
+            {a.pix_check === 'not_found' && waPixMissing && (
+              <a href={waPixMissing} target="_blank" rel="noopener noreferrer" className="btn-outline btn-sm"><WhatsAppIcon className="size-4" /> Pedir comprovante</a>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-muted">“Pix caiu” registra {formatBRL(deposit)} em pagamentos (Pix){a.status === 'pending' ? ' e confirma o horário' : ''}.</p>
         </section>
       )}
 

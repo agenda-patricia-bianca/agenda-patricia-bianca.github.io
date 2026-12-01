@@ -25,6 +25,10 @@ export type Settings = {
   allow_client_reschedule: boolean;
   reschedule_min_hours: number;
   deposit_amount: string | null;
+  pix_key: string | null;
+  pix_key_type: 'cpf' | 'cnpj' | 'telefone' | 'email' | 'aleatoria' | null;
+  pix_holder: string | null;
+  pix_city: string | null;
 };
 
 export type Service = {
@@ -58,6 +62,10 @@ export type PublicBooking = {
   can_reschedule: boolean;
   cancel_min_hours: number;
   reschedule_min_hours: number;
+  deposit_due?: string | number;
+  deposit_paid?: boolean;
+  pix_reported_at?: string | null;
+  pix_check?: 'received' | 'not_found' | null;
 };
 
 export type Appointment = {
@@ -81,6 +89,9 @@ export type Appointment = {
   cancelled_by: string | null;
   reschedule_count: number;
   created_at: string;
+  deposit_due?: string;
+  pix_reported_at?: string | null;
+  pix_check?: 'received' | 'not_found' | null;
   clients?: { id: string; name: string; phone: string | null } | null;
 };
 

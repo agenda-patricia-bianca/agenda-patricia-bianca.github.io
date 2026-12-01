@@ -20,7 +20,7 @@ const ENTITY: Record<string, string> = {
 };
 export const entityLabel = (e: string) => ENTITY[e] ?? e;
 
-const IGNORED = new Set(['updated_at', 'amount_paid', 'payment_status', 'occupied', 'ends_at', 'confirmed_at', 'completed_at', 'cancelled_at']);
+const IGNORED = new Set(['updated_at', 'amount_paid', 'payment_status', 'occupied', 'ends_at', 'confirmed_at', 'completed_at', 'cancelled_at', 'pix_check', 'pix_checked_at', 'deposit_due']);
 const STATUS_KEYS = new Set(['status', 'starts_at', 'cancelled_by', 'cancel_reason', 'reschedule_count']);
 
 function changedKeys(r: AuditRow) {
@@ -42,6 +42,10 @@ export function describeAudit(r: AuditRow): string | null {
       return `Pagamento ACIMA do total autorizado: ${formatBRL(d.amount)} via ${METHOD_LABEL[String(d.method)] ?? d.method} — motivo: ${d.override_reason}`;
     case 'payment_voided':
       return `Pagamento${d.amount ? ` de ${formatBRL(d.amount)}` : ''} estornado — motivo: ${d.reason}`;
+    case 'pix_received':
+      return `Pix do sinal conferido: caiu (${formatBRL(d.amount)})`;
+    case 'pix_not_found':
+      return `Pix do sinal conferido: não caiu (${formatBRL(d.amount)})`;
     case 'client_anonymized':
       return 'Dados pessoais da cliente anonimizados (LGPD)';
   }
@@ -53,6 +57,7 @@ export function describeAudit(r: AuditRow): string | null {
       if (!r.actor_id) {
         const n = r.new_data ?? {};
         if (n.status === 'cancelled') return `Cancelado pela cliente${n.cancel_reason ? ` (${n.cancel_reason})` : ''}`;
+        if (keys.includes('pix_reported_at')) return 'Cliente avisou que fez o Pix do sinal';
         if (keys.includes('starts_at')) return `Remarcado pela cliente para ${formatDateTime(String(n.starts_at))}`;
         return keys.length ? `Alterado pelo sistema (${keys.join(', ')})` : null;
       }

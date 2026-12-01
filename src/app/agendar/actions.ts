@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { after } from 'next/server';
 import { serviceClient } from '@/lib/supabase/service';
 import { getActiveServices, getSettings } from '@/lib/public-data';
-import { notifyNewBooking } from '@/lib/notify';
+import { notifyNewBooking, notifyPixReported } from '@/lib/notify';
 import { whatsappConfirmedToClient, whatsappNewBookingToOwner } from '@/lib/whatsapp';
 import { allow, hashKey, requesterKey } from '@/lib/rate-limit';
 import { bookingSchema, firstError, isoDate, uuid } from '@/lib/validation';
@@ -78,6 +78,9 @@ export async function submitBooking(raw: unknown): Promise<ActionResult<{ token:
           notifyNewBooking({
             code: r.code, name: input.name, phone: input.phone, notes: input.notes, startsAt: input.startsAt,
             autoConfirmed: settings.auto_confirm, service, deposit: settings.deposit_amount,
+            pixDeposit: settings.pix_key && Number(settings.deposit_amount) > 0
+              ? String(Math.min(Number(settings.deposit_amount), Number(service?.price ?? Infinity)))
+              : null,
           }),
           whatsappNewBookingToOwner({ name: input.name, phone: input.phone, serviceName, startsAt: input.startsAt, code: r.code }),
           // Com confirmação automática ligada, a cliente já recebe a confirmação.
@@ -122,6 +125,30 @@ export async function rescheduleBookingAction(token: string, startsAt: string): 
     await guard('manage', 30, 3600);
     const { error } = await serviceClient().rpc('reschedule_booking', { p_token: t, p_new_start: s });
     if (error) throw error;
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: friendlyError(e) };
+  }
+}
+
+/** Cliente avisa que fez o Pix do sinal: marca no agendamento e avisa a profissional por e-mail. */
+export async function reportPixAction(token: string): Promise<ActionResult> {
+  try {
+    const t = tokenSchema.parse(token);
+    await guard('pix', 10, 3600);
+    const { data, error } = await serviceClient().rpc('report_pix', { p_token: t });
+    if (error) throw error;
+    const r = data as {
+      id: string; new: boolean; code?: string; name?: string; phone?: string | null;
+      service_name?: string; starts_at?: string; amount?: string | number; again?: boolean | null;
+    };
+    if (r.new && r.code && r.name && r.service_name && r.starts_at) {
+      const info = {
+        id: r.id, code: r.code, name: r.name, phone: r.phone ?? null, serviceName: r.service_name,
+        startsAt: r.starts_at, amount: String(r.amount ?? 0), again: !!r.again,
+      };
+      after(() => notifyPixReported(info));
+    }
     return { ok: true };
   } catch (e) {
     return { ok: false, error: friendlyError(e) };

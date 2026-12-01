@@ -6,6 +6,7 @@ import { saveSettingsAction } from '@/app/admin/actions/catalog';
 import { ActionForm, SubmitButton } from '@/components/admin/forms';
 import { PageHeader } from '@/components/admin/page-header';
 import { ImageField } from '@/components/admin/image-field';
+import { PIX_KEY_LABEL, displayPixKey } from '@/lib/pix';
 
 export const metadata: Metadata = { title: 'Configurações' };
 
@@ -71,9 +72,28 @@ export default async function SettingsPage() {
           <p className="text-xs text-muted">Fora do prazo, a cliente é orientada a falar pelo WhatsApp. Você sempre pode cancelar/remarcar pelo painel.</p>
         </Group>
 
-        <Group title="Confirmação e sinal">
-          <Field label="Valor do sinal (R$)" name="deposit_amount" defaultValue={money(s.deposit_amount)} placeholder="Deixe vazio se não cobrar" hint="Aparece nos serviços, no resumo antes de agendar e na confirmação. Apenas informativo: o site não faz cobranças." />
-          <Area label="Orientações após o agendamento" name="booking_instructions" defaultValue={s.booking_instructions} max={1000} hint="Ex.: chave Pix para o sinal, tolerância de atraso." />
+        <Group title="Sinal pelo Pix">
+          <p className="text-sm text-cocoa">Depois de solicitar o horário, a cliente vê o Pix do sinal, paga e toca em “Já fiz o Pix”. Você recebe um e-mail e responde no agendamento: <strong className="font-medium">caiu</strong> (registra o pagamento e confirma o horário) ou <strong className="font-medium">não caiu</strong> (continua pendente). Deixe o valor vazio para não pedir sinal.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Valor do sinal (R$)" name="deposit_amount" defaultValue={money(s.deposit_amount)} placeholder="Ex.: 50,00" hint="Descontado do valor do procedimento." />
+            <div>
+              <label className="label" htmlFor="pix_key_type">Tipo da chave Pix</label>
+              <select id="pix_key_type" name="pix_key_type" defaultValue={s.pix_key_type ?? ''} className="field">
+                <option value="">Escolha…</option>
+                {Object.entries(PIX_KEY_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </div>
+          </div>
+          <Field label="Chave Pix" name="pix_key" defaultValue={s.pix_key && s.pix_key_type ? displayPixKey(s.pix_key_type, s.pix_key) : s.pix_key} max={100} hint="A chave aparece para a cliente copiar." />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Nome do recebedor" name="pix_holder" defaultValue={s.pix_holder} max={60} hint="Como aparece no seu banco. Usado no Pix copia e cola." />
+            <Field label="Cidade do recebedor" name="pix_city" defaultValue={s.pix_city} max={40} hint="Usada no Pix copia e cola." />
+          </div>
+          <p className="text-xs text-muted">Com nome e cidade preenchidos, a cliente recebe o código “Pix copia e cola” com o valor já preenchido. Sem eles, ela vê só a chave. O site não faz cobranças: o dinheiro vai direto para a sua conta.</p>
+        </Group>
+
+        <Group title="Confirmação">
+          <Area label="Orientações após o agendamento" name="booking_instructions" defaultValue={s.booking_instructions} max={1000} hint="Ex.: tolerância de atraso, o que trazer." />
         </Group>
 
         <div className="sticky bottom-4 z-10">

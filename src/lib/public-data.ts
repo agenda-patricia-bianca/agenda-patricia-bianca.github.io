@@ -9,7 +9,7 @@ const SETTINGS_PUBLIC = [
   'address_details', 'maps_url', 'service_info', 'extras', 'salon_rules', 'booking_instructions', 'hero_image_url',
   'about_image_url', 'booking_enabled', 'auto_confirm', 'slot_interval_minutes', 'buffer_minutes',
   'min_advance_hours', 'max_advance_days', 'allow_client_cancel', 'cancel_min_hours',
-  'allow_client_reschedule', 'reschedule_min_hours', 'deposit_amount',
+  'allow_client_reschedule', 'reschedule_min_hours', 'deposit_amount', 'pix_key', 'pix_key_type', 'pix_holder', 'pix_city',
 ].join(',');
 
 export const getSettings = cache(async (): Promise<Settings> => {

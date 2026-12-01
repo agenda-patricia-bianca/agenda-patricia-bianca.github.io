@@ -222,3 +222,16 @@ export async function voidPaymentAction(appointmentId: string, paymentId: string
     return { ok: false, error: friendlyError(e) };
   }
 }
+
+/** Conferência do Pix do sinal: caiu → registra o pagamento e confirma; não caiu → continua pendente. */
+export async function pixCheckAction(id: string, _: unknown, form: FormData): Promise<ActionResult> {
+  try {
+    const ctx = await requireAdminAction({ owner: true });
+    const received = z.enum(['sim', 'nao']).parse(form.get('recebido')) === 'sim';
+    const { error } = await ctx.supabase.rpc('admin_pix_check', { p_id: uuid.parse(id), p_received: received });
+    if (error) throw error;
+    return done(id, received ? 'Pix recebido: pagamento registrado e horário confirmado.' : 'Marcado como não recebido. O horário continua pendente.');
+  } catch (e) {
+    return { ok: false, error: friendlyError(e) };
+  }
+}

@@ -19,12 +19,14 @@ type Props = {
   depositAmount?: string | null;
   /** Há regras do salão publicadas na página inicial. */
   hasRules?: boolean;
+  /** Sinal pago pelo Pix depois de solicitar (quando a chave Pix está cadastrada). */
+  pixDeposit?: string | null;
 };
 
 const STORAGE_KEY = 'pb-booking-draft';
 const STEPS = ['Procedimento', 'Dia e horário', 'Seus dados'];
 
-export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, depositAmount = null, hasRules = false }: Props) {
+export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappUrl, depositAmount = null, hasRules = false, pixDeposit = null }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [serviceId, setServiceId] = useState<string | null>(null);
@@ -88,6 +90,7 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
   }, [step, ready]);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
+  const pixAmount = service && pixDeposit ? Math.min(Number(pixDeposit), Number(service.price)) : 0;
   const phoneOk = normalizePhone(phone) !== null;
   const nameOk = name.trim().length >= 2;
   const canSubmit = !!service && !!slot && nameOk && phoneOk && consent && !pending;
@@ -255,7 +258,9 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
             <SummaryRow label="Data" value={formatPlainDate(date)} />
             <SummaryRow label="Horário" value={`${formatTime(slot)} · ${serviceDuration(service)}`} />
             <SummaryRow label="Valor" value={formatBRL(service.price)} strong />
-            {deposit && <SummaryRow label="Sinal (descontado do valor)" value={formatBRL(deposit)} />}
+            {pixAmount > 0
+              ? <SummaryRow label="Sinal pelo Pix (descontado do valor)" value={formatBRL(pixAmount)} />
+              : deposit && <SummaryRow label="Sinal (descontado do valor)" value={formatBRL(deposit)} />}
           </div>
 
           <div className="mt-7 space-y-5">
@@ -291,7 +296,11 @@ export function BookingFlow({ services, initialServiceId, autoConfirm, whatsappU
             {(deposit || hasRules) && (
               <div className="rounded-2xl border border-line bg-white p-4 text-sm leading-relaxed text-cocoa">
                 <p className="flex items-center gap-2 font-medium text-ink"><Info aria-hidden className="size-4 text-rose-deep" /> Antes de confirmar</p>
-                {deposit && (
+                {pixAmount > 0 ? (
+                  <p className="mt-2">
+                    Depois de solicitar, aparece o <strong className="font-medium text-ink">Pix do sinal de {formatBRL(pixAmount)}</strong> para garantir o horário. É só copiar o código, pagar no app do banco e tocar em “Já fiz o Pix”.
+                  </p>
+                ) : deposit && (
                   <p className="mt-2">
                     Para garantir o horário é solicitado um sinal de <strong className="font-medium text-ink">{formatBRL(deposit)}</strong>, descontado do valor total.
                     O pagamento é combinado diretamente com a profissional. O site não faz cobranças.

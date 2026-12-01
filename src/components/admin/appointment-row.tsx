@@ -19,6 +19,9 @@ export function AppointmentRow({ a, showDate = false, showMoney = true }: { a: A
         <p className="truncate text-sm text-cocoa">{a.service_name}{a.clients?.phone ? ` · ${formatPhone(a.clients.phone)}` : ''}</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           <StatusBadge status={a.status} />
+          {a.pix_reported_at && !a.pix_check && (a.status === 'pending' || a.status === 'confirmed') && (
+            <span className="inline-flex items-center rounded-full bg-[#fbf0dc] px-2 py-0.5 text-[0.68rem] font-medium text-[#8a6420]">Pix enviado · conferir</span>
+          )}
           {showMoney && a.status !== 'cancelled' && <PaymentBadge status={a.payment_status} />}
         </div>
       </div>
@@ -34,4 +37,4 @@ export function AppointmentRow({ a, showDate = false, showMoney = true }: { a: A
 }
 
 export const APPOINTMENT_SELECT =
-  'id,code,client_id,booked_name,service_id,service_name,duration_minutes,starts_at,ends_at,status,total_price,amount_paid,payment_status,client_notes,internal_notes,source,cancel_reason,cancelled_by,reschedule_count,created_at,clients(id,name,phone)';
+  'id,code,client_id,booked_name,service_id,service_name,duration_minutes,starts_at,ends_at,status,total_price,amount_paid,payment_status,client_notes,internal_notes,source,cancel_reason,cancelled_by,reschedule_count,created_at,deposit_due,pix_reported_at,pix_check,clients(id,name,phone)';

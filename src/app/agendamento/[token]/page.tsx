@@ -15,6 +15,8 @@ import { SetupNotice } from '@/components/site/setup-notice';
 import { WhatsAppIcon } from '@/components/site/brand-icons';
 import { ManageBooking } from '@/components/booking/manage-booking';
 import { CopyLink } from '@/components/booking/copy-link';
+import { PixDeposit } from '@/components/booking/pix-deposit';
+import { PIX_KEY_LABEL, displayPixKey, pixPayload } from '@/lib/pix';
 
 export const metadata: Metadata = { title: 'Seu agendamento', robots: { index: false, follow: false } };
 
@@ -58,6 +60,16 @@ export default async function BookingPage({ params, searchParams }: {
   const address = text(settings.address_line);
   const maps = safeHttpsUrl(settings.maps_url);
 
+  // Sinal pelo Pix: aparece enquanto o agendamento está ativo e o Pix ainda não foi conferido como recebido.
+  const deposit = Number(b.deposit_due ?? 0);
+  const pixKey = text(settings.pix_key);
+  const pixType = settings.pix_key_type;
+  const showPix = active && deposit > 0 && !!pixKey && !!pixType && !b.deposit_paid;
+  const pixState = b.pix_check === 'not_found' ? 'not_found' : b.pix_reported_at ? 'reported' : 'waiting';
+  const pixCode = showPix && pixKey
+    ? pixPayload({ key: pixKey, holder: settings.pix_holder ?? '', city: settings.pix_city ?? '', amount: deposit, txid: b.code })
+    : null;
+
   return (
     <>
       <SiteHeader settings={settings} minimal />
@@ -86,15 +98,26 @@ export default async function BookingPage({ params, searchParams }: {
             </dl>
           </div>
 
+          {showPix && pixKey && pixType && (
+            <PixDeposit token={parsed.data} amount={formatBRL(deposit)} code={pixCode} state={pixState}
+              keyLabel={PIX_KEY_LABEL[pixType]} keyDisplay={displayPixKey(pixType, pixKey)} keyValue={pixKey}
+              holder={text(settings.pix_holder)} />
+          )}
+          {active && deposit > 0 && b.deposit_paid && (
+            <p className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-[#e6efe6] p-4 text-sm text-[#3f6b44]"><CalendarCheck2 className="size-4" aria-hidden /> Sinal de {formatBRL(deposit)} recebido. Obrigada!</p>
+          )}
+
           {active && (
             <div className="mt-6 space-y-3 rounded-2xl border border-line bg-white/70 p-5 text-sm leading-relaxed text-cocoa">
               <p className="flex items-center gap-2 font-medium text-ink"><Info className="size-4 text-rose-deep" /> Orientações</p>
               {b.status === 'pending' ? (
-                <p>Seu horário já está reservado e aguarda a confirmação da profissional. Você receberá o retorno pelo WhatsApp informado.</p>
+                <p>{showPix
+                  ? 'Seu horário já está reservado. Ele é confirmado depois que a profissional conferir o Pix do sinal.'
+                  : 'Seu horário já está reservado e aguarda a confirmação da profissional. Você receberá o retorno pelo WhatsApp informado.'}</p>
               ) : (
                 <p>Seu horário está confirmado. Chegue no horário marcado.</p>
               )}
-              {settings.deposit_amount && Number(settings.deposit_amount) > 0 && (
+              {!showPix && !b.deposit_paid && settings.deposit_amount && Number(settings.deposit_amount) > 0 && (
                 <p>Para garantir o horário é solicitado um sinal de <strong className="text-ink">{formatBRL(settings.deposit_amount)}</strong>, descontado do valor total. Os pagamentos são combinados diretamente com a profissional — o site não faz cobranças.</p>
               )}
               {settings.booking_instructions && <p className="whitespace-pre-line">{settings.booking_instructions}</p>}

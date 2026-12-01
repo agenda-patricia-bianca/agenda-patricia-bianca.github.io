@@ -1,6 +1,7 @@
 // Traduz os códigos de erro levantados pelo banco para mensagens amigáveis.
 const MESSAGES: Record<string, string> = {
   SLOT_UNAVAILABLE: 'Esse horário não está mais disponível. Escolha outro, por favor.',
+  PIX_NOT_EXPECTED: 'Este agendamento não está aguardando o Pix do sinal.',
   BOOKING_DISABLED: 'A agenda online está temporariamente fechada. Fale com a gente pelo WhatsApp.',
   CONSENT_REQUIRED: 'Para continuar, confirme que concorda com o uso dos seus dados para o agendamento.',
   INVALID_NAME: 'Informe seu nome (mínimo de 2 letras).',

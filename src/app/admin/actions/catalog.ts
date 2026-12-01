@@ -7,6 +7,7 @@ import { actionError, friendlyError, type ActionResult } from '@/lib/errors';
 import { spToISO, addDays, normalizePhone } from '@/lib/format';
 import { firstError, hhmm, isoDate, moneyField, nameField, optionalText, phoneField, uuid } from '@/lib/validation';
 import { isFile, removeImage, uploadImage } from '@/lib/storage';
+import { normalizePixKey, type PixKeyType } from '@/lib/pix';
 
 const refreshSite = () => {
   revalidatePath('/', 'layout');
@@ -334,6 +335,22 @@ const settingsSchema = z.object({
     }
     return m.data;
   }),
+  pix_key_type: z.enum(['', 'cpf', 'cnpj', 'telefone', 'email', 'aleatoria']).optional().transform((v) => (v ? v : null)),
+  pix_key: optionalText(100),
+  pix_holder: optionalText(60),
+  pix_city: optionalText(40),
+}).transform((v, ctx) => {
+  if (!v.pix_key) return { ...v, pix_key: null };
+  if (!v.pix_key_type) {
+    ctx.addIssue({ code: 'custom', path: ['pix_key_type'], message: 'Escolha o tipo da chave Pix.' });
+    return z.NEVER;
+  }
+  const key = normalizePixKey(v.pix_key_type as PixKeyType, v.pix_key);
+  if (!key) {
+    ctx.addIssue({ code: 'custom', path: ['pix_key'], message: 'Chave Pix inválida para o tipo escolhido.' });
+    return z.NEVER;
+  }
+  return { ...v, pix_key: key };
 });
 
 export async function saveSettingsAction(_: unknown, form: FormData): Promise<ActionResult> {
@@ -368,5 +385,6 @@ export async function saveSettingsAction(_: unknown, form: FormData): Promise<Ac
 const LABELS: Record<string, string> = {
   business_name: 'Nome', whatsapp_number: 'WhatsApp', instagram_url: 'Instagram', maps_url: 'Link do mapa',
   slot_interval_minutes: 'Intervalo da grade', buffer_minutes: 'Intervalo entre atendimentos',
-  min_advance_hours: 'Antecedência mínima', max_advance_days: 'Antecedência máxima', deposit_amount: 'Sinal',
+  min_advance_hours: 'Antecedência mínima', max_advance_days: 'Antecedência máxima', deposit_amount: 'Valor do sinal',
+  pix_key: 'Chave Pix', pix_key_type: 'Tipo da chave Pix', pix_holder: 'Nome do recebedor', pix_city: 'Cidade',
 };
