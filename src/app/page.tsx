@@ -62,7 +62,7 @@ export default async function HomePage() {
       <main id="conteudo">
         {/* ---------------- ABERTURA ---------------- */}
         <section className="relative overflow-hidden bg-gradient-to-b from-porcelain via-ivory to-white">
-          <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-hot/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-rose/30 blur-3xl" />
           <div aria-hidden className="pointer-events-none absolute top-1/2 -left-32 size-72 rounded-full bg-blush/60 blur-3xl" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-16 md:grid-cols-[1fr_1.05fr] md:gap-14 md:pt-16 md:pb-24">
             {/* imagem / cartão da marca */}
@@ -247,7 +247,7 @@ export default async function HomePage() {
 
         {/* ---------------- COMO FUNCIONA ---------------- */}
         {canBook && (
-          <section aria-labelledby="como-funciona" className="relative overflow-hidden bg-gradient-to-br from-rose-deep via-[#d81b60] to-hot text-white">
+          <section aria-labelledby="como-funciona" className="relative overflow-hidden bg-gradient-to-br from-rose-deep via-[#86621f] to-hot text-white">
             <div aria-hidden className="absolute -top-20 -right-20 size-72 rounded-full bg-white/10" />
             <div aria-hidden className="absolute -bottom-24 -left-16 size-64 rounded-full bg-white/10" />
             <div className="relative mx-auto max-w-5xl px-6 py-16 md:py-20">
@@ -407,7 +407,7 @@ export default async function HomePage() {
         {/* ---------------- CHAMADA FINAL ---------------- */}
         {(settings.booking_enabled || wa) && (
           <section className="bg-ivory px-5 pb-20 md:pb-28">
-            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-hot via-[#e91e63] to-rose-deep px-6 py-16 text-center text-white shadow-soft md:py-20">
+            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-hot via-[#8a6524] to-rose-deep px-6 py-16 text-center text-white shadow-soft md:py-20">
               <div aria-hidden className="absolute -bottom-24 -left-20 size-72 rounded-full bg-white/10" />
               <div aria-hidden className="absolute -top-14 right-6 size-40 rounded-full bg-white/10" />
               <div className="relative">

@@ -1,29 +1,29 @@
 @import 'tailwindcss';
 
-/* Patrícia Bianca · tema "rosa moderno e vibrante" */
+/* Patrícia Bianca · tema "branco e dourado" (como a arte da tabela de valores) */
 @theme {
-  --color-ivory: #fff8fb;
-  --color-porcelain: #ffeaf2;
-  --color-nude: #ffdbe8;
-  --color-blush: #ffc2d8;
-  --color-rose: #f2679a;
-  --color-rose-deep: #c2185b; /* AA sobre branco e marfim */
-  --color-hot: #ff5c93;
-  --color-berry: #9d174d;
-  --color-taupe: #9c3d6b;
-  --color-ink: #2a1420;
-  --color-cocoa: #5e3a4c;
-  --color-muted: #8a6375;
-  --color-line: #fbd3e2;
-  --color-sand: #fff0f6;
+  --color-ivory: #fdfaf4;
+  --color-porcelain: #f8efe1;
+  --color-nude: #f2e4cc;
+  --color-blush: #e9d3a8;
+  --color-rose: #cfa64e;
+  --color-rose-deep: #7d5a1e; /* dourado escuro: AA sobre branco e creme */
+  --color-hot: #96702e; /* dourado médio: AA com texto branco */
+  --color-berry: #5e4214;
+  --color-taupe: #8a6a2e;
+  --color-ink: #2b2217;
+  --color-cocoa: #5a4a35;
+  --color-muted: #7d6c56;
+  --color-line: #eee2cc;
+  --color-sand: #faf4ea;
 
   --font-display: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Jost Variable', 'Jost', ui-sans-serif, system-ui, sans-serif;
 
   --radius-xl2: 1.5rem;
-  --shadow-soft: 0 18px 50px -20px rgb(194 24 91 / 0.35);
-  --shadow-card: 0 1px 2px rgb(42 20 32 / 0.04), 0 12px 30px -14px rgb(194 24 91 / 0.22);
-  --shadow-pink: 0 12px 28px -10px rgb(194 24 91 / 0.55);
+  --shadow-soft: 0 18px 50px -20px rgb(125 90 30 / 0.35);
+  --shadow-card: 0 1px 2px rgb(43 34 23 / 0.04), 0 12px 30px -14px rgb(125 90 30 / 0.22);
+  --shadow-pink: 0 12px 28px -10px rgb(125 90 30 / 0.55);
 
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.5s ease both;
