@@ -8,6 +8,8 @@ export type Settings = {
   address_details: string | null;
   maps_url: string | null;
   service_info: string | null;
+  /** Extras exibidos abaixo dos serviços: um por linha, "Nome: valor". */
+  extras: string | null;
   salon_rules: string | null;
   booking_instructions: string | null;
   hero_image_url: string | null;

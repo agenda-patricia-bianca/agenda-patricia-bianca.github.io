@@ -38,6 +38,7 @@ export default async function SettingsPage() {
 
         <Group title="Textos do site">
           <Area label="Sobre mim" name="about_text" defaultValue={s.about_text} max={2000} rows={6} />
+          <Area label="Extras (abaixo dos serviços)" name="extras" defaultValue={s.extras} max={1000} rows={4} hint="Um por linha, no formato Nome: valor — ex.: “Reposição de unha: R$ 10,00 a unidade”. Deixe em branco para não mostrar." />
           <Area label="Regras do salão" name="salon_rules" defaultValue={s.salon_rules} max={5000} rows={8} hint="Exibidas na página inicial. Comece cada regra com número (1., 2., …) e, se quiser, um título antes de dois-pontos — ex.: “3. Atrasos: tolerância de…”. Assim elas aparecem como lista." />
           <div className="grid gap-6 sm:grid-cols-2">
             <ImageField name="hero_image_url" current={s.hero_image_url} label="Foto de capa" />

@@ -6,7 +6,7 @@ import type { BusinessHour, GalleryImage, Service, Settings } from './types';
 // Somente colunas públicas são selecionadas.
 const SETTINGS_PUBLIC = [
   'business_name', 'tagline', 'about_text', 'whatsapp_number', 'instagram_url', 'address_line',
-  'address_details', 'maps_url', 'service_info', 'salon_rules', 'booking_instructions', 'hero_image_url',
+  'address_details', 'maps_url', 'service_info', 'extras', 'salon_rules', 'booking_instructions', 'hero_image_url',
   'about_image_url', 'booking_enabled', 'auto_confirm', 'slot_interval_minutes', 'buffer_minutes',
   'min_advance_hours', 'max_advance_days', 'allow_client_cancel', 'cancel_min_hours',
   'allow_client_reschedule', 'reschedule_min_hours', 'deposit_amount',

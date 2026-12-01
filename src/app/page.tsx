@@ -36,7 +36,6 @@ export default async function HomePage() {
   const { rules, notes: ruleNotes } = parseRules(settings.salon_rules);
   const hasRules = rules.length > 0 || ruleNotes.length > 0;
   const canBook = settings.booking_enabled && services.length > 0;
-  const minPrice = services.length ? Math.min(...services.map((s) => Number(s.price))) : null;
 
   const hasGallery = gallery.length > 0 || !!ig;
   const hasContact = !!(address || serviceInfo || hours.length > 0 || wa || ig);
@@ -53,7 +52,11 @@ export default async function HomePage() {
   const headline = tagline ?? 'Seu horário, em poucos toques.';
   const words = headline.split(' ');
   const lastWord = words.pop() ?? '';
-  const featured = services.slice(0, 2);
+  // Extras (Configurações): um por linha, "Nome: valor".
+  const extras = (text(settings.extras) ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    const i = l.indexOf(':');
+    return i > 0 ? { name: l.slice(0, i).trim(), price: l.slice(i + 1).trim() } : { name: l, price: '' };
+  });
 
   return (
     <>
@@ -81,23 +84,6 @@ export default async function HomePage() {
                   </div>
                 )}
               </div>
-              {featured[0] && (
-                <span aria-hidden className="absolute -top-3 -left-3 animate-float rounded-full border border-gold/40 bg-white px-4 py-2 text-sm font-medium text-ink shadow-card md:-left-6">
-                  ✨ {featured[0].name}
-                </span>
-              )}
-              {featured[1] && (
-                <span aria-hidden className="absolute -right-2 bottom-16 animate-float rounded-full border border-gold/40 bg-white px-4 py-2 text-sm font-medium text-ink shadow-card [animation-delay:1.5s] md:-right-6">
-                  💅 {featured[1].name}
-                </span>
-              )}
-              {minPrice !== null && (
-                <span aria-hidden className="absolute -bottom-5 left-6 grid size-24 rotate-[-8deg] place-items-center rounded-full bg-ink text-center text-white shadow-soft">
-                  <span className="text-[0.62rem] leading-tight font-medium uppercase opacity-80">a partir de<br />
-                    <span className="font-display text-lg font-bold normal-case opacity-100">{formatBRL(minPrice)}</span>
-                  </span>
-                </span>
-              )}
             </div>
 
             {/* texto */}
@@ -231,6 +217,27 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
+                {extras.length > 0 && (
+                  <Reveal className="mx-auto mt-10 max-w-2xl">
+                    <div className="card px-6 py-6 md:px-8">
+                      <h3 className="display text-center text-2xl">Extras</h3>
+                      <div className="hairline mx-auto mt-3 w-12" />
+                      <ul className="mt-5 divide-y divide-line/70">
+                        {extras.map((x) => (
+                          <li key={x.name} className="flex items-baseline gap-3 py-3">
+                            <span className="text-ink">{x.name}</span>
+                            {x.price && (
+                              <>
+                                <span aria-hidden className="mb-1 min-w-6 flex-1 border-b border-dotted border-gold/60" />
+                                <span className="font-display text-lg whitespace-nowrap text-ink">{x.price}</span>
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Reveal>
+                )}
                 {deposit && (
                   <p className="mx-auto mt-8 flex max-w-2xl items-start gap-3 rounded-2xl bg-porcelain px-5 py-4 text-sm leading-relaxed text-cocoa">
                     <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-rose-deep" />

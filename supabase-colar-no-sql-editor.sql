@@ -1,6 +1,6 @@
 -- =====================================================================
 -- SUPABASE (Patrícia Bianca): cole TUDO no SQL Editor e clique em Run (uma vez só).
--- 1) estrutura do banco  2) fotos (storage)  3) duração exibida  4) catálogo e dados do perfil
+-- 1) estrutura do banco  2) fotos (storage)  3) duração exibida  4) extras  5) catálogo e dados do perfil
 -- =====================================================================
 
 -- =============================================================================
@@ -1087,6 +1087,15 @@ alter table public.services
 
 comment on column public.services.duration_label is
   'Texto opcional exibido no site no lugar da duração (ex.: "2h30 a 3h"). Não altera a reserva na agenda.';
+
+
+-- Extras exibidos abaixo dos serviços (ex.: reposição de unha, decorações).
+-- Texto livre: um item por linha, no formato "Nome: valor".
+alter table public.settings
+  add column if not exists extras text check (char_length(extras) <= 1000);
+
+comment on column public.settings.extras is
+  'Extras exibidos abaixo dos serviços no site. Um por linha, "Nome: valor".';
 
 
 -- =============================================================================

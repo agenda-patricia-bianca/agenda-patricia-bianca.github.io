@@ -312,6 +312,7 @@ const settingsSchema = z.object({
   address_details: optionalText(300),
   maps_url: httpsUrl(),
   service_info: optionalText(1000),
+  extras: optionalText(1000),
   salon_rules: optionalText(5000),
   booking_instructions: optionalText(1000),
   booking_enabled: z.string().optional().transform((v) => v === 'on'),
