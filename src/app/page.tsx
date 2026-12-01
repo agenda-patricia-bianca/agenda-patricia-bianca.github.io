@@ -10,6 +10,7 @@ import { Reveal } from '@/components/site/reveal';
 import { SetupNotice } from '@/components/site/setup-notice';
 import { SiteFooter, SiteHeader, type NavItem } from '@/components/site/chrome';
 import type { BusinessHour } from '@/lib/types';
+import instagramPerfil from '@/assets/instagram-perfil.webp';
 
 export default async function HomePage() {
   if (!isConfigured()) return <SetupNotice />;
@@ -304,17 +305,29 @@ export default async function HomePage() {
                     </li>
                   ))}
                 </ul>
-              ) : (
+              ) : !ig ? (
                 <Reveal className="mx-auto mt-10 max-w-md text-center">
                   <p className="text-cocoa">Os trabalhos mais recentes estão publicados no Instagram.</p>
                 </Reveal>
-              )}
+              ) : null}
               {ig && (
-                <div className="mt-10 text-center">
-                  <a href={ig} target="_blank" rel="noopener noreferrer" className="btn-rose">
-                    <InstagramIcon className="size-4" /> {igHandle ? `Ver ${igHandle}` : 'Ver no Instagram'}
+                <Reveal className="mx-auto mt-12 max-w-4xl text-center">
+                  <a href={ig} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o Instagram ${igHandle ?? ''} (abre em nova aba)`}
+                    className="group block overflow-hidden rounded-xl2 bg-ink p-2 shadow-soft ring-1 ring-gold/40 transition duration-500 hover:-translate-y-1 hover:ring-gold">
+                    <Image src={instagramPerfil} alt={`Perfil ${igHandle ?? ''} no Instagram, com fotos de trabalhos de unhas`}
+                      sizes="(max-width: 896px) 100vw, 896px" placeholder="blur"
+                      className="h-auto w-full rounded-[0.6rem] transition duration-700 group-hover:opacity-95" />
                   </a>
-                </div>
+                  <p className="mx-auto mt-8 max-w-xl font-display text-2xl leading-snug text-ink md:text-[1.7rem]">
+                    Inspire-se com os trabalhos mais recentes <span className="text-rose-deep italic">e venha se encantar</span>
+                  </p>
+                  <p className="mx-auto mt-3 max-w-lg text-cocoa">
+                    No Instagram tem novidades toda semana: alongamentos, esmaltações e decorações feitas com carinho. Siga e acompanhe!
+                  </p>
+                  <a href={ig} target="_blank" rel="noopener noreferrer" className="btn-rose mt-7">
+                    <InstagramIcon className="size-4" /> {igHandle ? `Visitar ${igHandle}` : 'Visitar o Instagram'}
+                  </a>
+                </Reveal>
               )}
             </div>
           </section>
