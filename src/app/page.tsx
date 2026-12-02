@@ -373,8 +373,8 @@ export default async function HomePage() {
         {/* ---------------- CONTATO ---------------- */}
         {hasContact && (
           <section id="contato" className="bg-ivory">
-            <div className={`mx-auto grid max-w-5xl gap-6 px-6 section-y ${hours.length > 0 ? 'md:grid-cols-2' : ''}`}>
-              <Reveal className="card p-7 md:p-9">
+            <div className={`mx-auto grid max-w-5xl gap-6 px-4 section-y sm:px-6 [&>*]:min-w-0 ${hours.length > 0 ? 'md:grid-cols-2' : ''}`}>
+              <Reveal className="card p-6 md:p-9">
                 <p className="eyebrow">Onde e quando</p>
                 <h2 className="display mt-4 text-4xl">Contato</h2>
                 <div className="hairline mt-5" />
@@ -401,15 +401,15 @@ export default async function HomePage() {
                       </a>
                     )}
                     {ig && (
-                      <a href={ig} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                        <InstagramIcon className="size-4" /> {igHandle ?? 'Instagram'}
+                      <a href={ig} target="_blank" rel="noopener noreferrer" className="btn-outline tracking-normal normal-case">
+                        <InstagramIcon className="size-4 shrink-0" /> <span className="min-w-0 break-all">{igHandle ?? 'Instagram'}</span>
                       </a>
                     )}
                   </div>
                 )}
               </Reveal>
               {hours.length > 0 && (
-                <Reveal delay={120} className="rounded-xl2 bg-gradient-to-br from-porcelain to-nude p-7 md:p-9">
+                <Reveal delay={120} className="rounded-xl2 bg-gradient-to-br from-porcelain to-nude p-5 sm:p-7 md:p-9">
                   <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-rose-deep uppercase"><Clock aria-hidden className="size-4" /> Horários de atendimento</p>
                   <HoursTable hours={hours} />
                 </Reveal>
@@ -460,7 +460,7 @@ function HoursTable({ hours }: { hours: BusinessHour[] }) {
   return (
     <dl className="mt-5 space-y-1.5 text-sm">
       {order.map((d) => (
-        <div key={d} className={`flex justify-between gap-4 rounded-full px-4 py-2.5 ${byDay.has(d) ? 'bg-white' : 'bg-white/40'}`}>
+        <div key={d} className={`flex justify-between gap-2 rounded-full px-4 py-2.5 sm:gap-4 ${byDay.has(d) ? 'bg-white' : 'bg-white/40'}`}>
           <dt className="text-cocoa">{WEEKDAYS[d]}</dt>
           <dd className={byDay.has(d) ? 'text-right font-semibold text-ink tabular-nums' : 'text-muted'}>{byDay.get(d)?.join(' · ') ?? 'Sem atendimento'}</dd>
         </div>
@@ -475,13 +475,13 @@ function MobileBar({ whatsapp, bookingEnabled }: { whatsapp: string | null; book
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
       <div className="flex gap-2">
         {bookingEnabled ? (
-          <Link href="/agendar" className="btn-rose flex-1 py-3.5"><CalendarHeart className="size-4" strokeWidth={1.8} /> Agendar horário</Link>
+          <Link href="/agendar" className="btn-rose min-w-0 flex-1 px-4 py-3.5"><CalendarHeart className="size-4" strokeWidth={1.8} /> Agendar horário</Link>
         ) : (
-          whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-rose flex-1 py-3.5"><WhatsAppIcon className="size-4" /> Agendar pelo WhatsApp</a>
+          whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-rose min-w-0 flex-1 px-4 py-3.5"><WhatsAppIcon className="size-4" /> Agendar pelo WhatsApp</a>
         )}
         {bookingEnabled && whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"
-            className="grid size-[3.1rem] place-items-center rounded-full border-2 border-rose/40 bg-white text-rose-deep">
+            className="grid size-[3.1rem] shrink-0 place-items-center rounded-full border-2 border-rose/40 bg-white text-rose-deep">
             <WhatsAppIcon />
           </a>
         )}

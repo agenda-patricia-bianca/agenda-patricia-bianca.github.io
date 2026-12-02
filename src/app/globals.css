@@ -57,6 +57,8 @@
   body {
     @apply bg-ivory text-ink font-sans antialiased;
     font-weight: 400;
+    /* Nunca rolar para os lados no celular (clip não atrapalha o menu fixo). */
+    overflow-x: clip;
   }
   .font-display, .display {
     font-variant-numeric: lining-nums;
@@ -83,7 +85,7 @@
   @apply h-px w-20 bg-gold;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-[0.82rem] font-medium tracking-[0.14em] uppercase transition duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex max-w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-center text-[0.8rem] font-medium tracking-[0.08em] uppercase transition duration-300 disabled:cursor-not-allowed disabled:opacity-50 sm:px-7 sm:text-[0.82rem] sm:tracking-[0.14em];
 }
 @utility btn-primary {
   @apply btn bg-gold text-ink shadow-pink hover:bg-gold-dark hover:text-white active:scale-[0.98];
@@ -107,7 +109,7 @@
   @apply py-20 md:py-28;
 }
 @utility btn-sm {
-  @apply px-5 py-2 text-[0.72rem];
+  @apply px-4 py-2 text-[0.72rem] sm:px-5;
 }
 @utility card {
   @apply rounded-xl2 border border-line/70 bg-white shadow-card;
