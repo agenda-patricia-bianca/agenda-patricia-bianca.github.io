@@ -117,8 +117,8 @@ export function DateSlotPicker({ serviceId, selected, onDate, onSlot, refreshKey
               return (
                 <button key={d.day} type="button" role="option" aria-selected={active} onClick={() => onDate(d.day)}
                   aria-label={`${formatPlainDate(d.day)}${few ? ', últimos horários' : ''}`}
-                  className={`relative flex w-[4.4rem] shrink-0 snap-start flex-col items-center rounded-2xl border px-2 py-2.5 transition ${
-                    active ? 'border-rose-deep bg-gradient-to-br from-hot to-rose-deep text-white shadow-pink' : 'border-line bg-white text-ink hover:border-rose'}`}>
+                  className={`relative flex w-[4.4rem] shrink-0 snap-start flex-col items-center rounded-[3px] border px-2 py-2.5 transition-colors ${
+                    active ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-gold'}`}>
                   <span className={`text-[0.65rem] tracking-[0.14em] uppercase ${active ? 'text-white/85' : 'text-muted'}`}>
                     {formatPlainDate(d.day, { weekday: 'short' }).replace('.', '')}
                   </span>
@@ -126,7 +126,7 @@ export function DateSlotPicker({ serviceId, selected, onDate, onSlot, refreshKey
                   <span className={`text-[0.65rem] uppercase ${active ? 'text-white/80' : 'text-muted'}`}>
                     {formatPlainDate(d.day, { month: 'short' }).replace('.', '')}
                   </span>
-                  {few && <span aria-hidden className={`absolute top-1.5 right-1.5 size-1.5 rounded-full ${active ? 'bg-white' : 'bg-rose-deep'}`} />}
+                  {few && <span aria-hidden className={`absolute top-1.5 right-1.5 size-1.5 rounded-full ${active ? 'bg-gold' : 'bg-gold'}`} />}
                 </button>
               );
             })}
@@ -159,8 +159,8 @@ export function DateSlotPicker({ serviceId, selected, onDate, onSlot, refreshKey
                       const active = selected.slot === s;
                       return (
                         <button key={s} type="button" onClick={() => onSlot(s, selected.date!)} aria-pressed={active}
-                          className={`min-h-11 rounded-full border-2 py-2 text-sm font-semibold tabular-nums transition ${
-                            active ? 'border-rose-deep bg-rose-deep text-white shadow-pink' : 'border-line bg-white hover:border-rose hover:text-rose-deep'}`}>
+                          className={`min-h-11 rounded-[3px] border py-2 text-sm font-medium tabular-nums transition-colors ${
+                            active ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-gold'}`}>
                           {formatTime(s)}
                         </button>
                       );

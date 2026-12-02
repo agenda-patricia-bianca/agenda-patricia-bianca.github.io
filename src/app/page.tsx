@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CalendarHeart, Clock, Grid3x3, Info, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, Grid3x3, Info, MapPin, Sparkles } from 'lucide-react';
 import { isConfigured } from '@/lib/env';
 import { getActiveServices, getBusinessHours, getGallery, getSettings } from '@/lib/public-data';
 import { formatBRL, serviceDuration, WEEKDAYS, whatsappLink } from '@/lib/format';
@@ -101,7 +101,7 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
                 {settings.booking_enabled ? (
                   <Link href="/agendar" className="btn-rose w-full px-8 py-4 sm:w-auto">
-                    <CalendarHeart className="size-5" strokeWidth={1.8} /> Agendar horário
+                    Agendar horário <ArrowRight aria-hidden className="size-4" strokeWidth={1.5} />
                   </Link>
                 ) : wa ? (
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-rose w-full px-8 py-4 sm:w-auto">
@@ -431,11 +431,11 @@ export default async function HomePage() {
                   {settings.booking_enabled ? 'Escolha o procedimento, o dia e o horário em poucos toques.' : 'Fale comigo pelo WhatsApp para combinar seu horário.'}
                 </p>
                 {settings.booking_enabled ? (
-                  <Link href="/agendar" className="btn-primary mt-8 px-8 py-4">
-                    <CalendarHeart className="size-5" strokeWidth={1.8} /> Agendar horário
+                  <Link href="/agendar" className="btn-gold mt-8 px-8 py-4">
+                    Agendar horário <ArrowRight aria-hidden className="size-4" strokeWidth={1.5} />
                   </Link>
                 ) : wa ? (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary mt-8 px-8 py-4">
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-gold mt-8 px-8 py-4">
                     <WhatsAppIcon className="size-5" /> Falar no WhatsApp
                   </a>
                 ) : null}
@@ -475,13 +475,13 @@ function MobileBar({ whatsapp, bookingEnabled }: { whatsapp: string | null; book
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
       <div className="flex gap-2">
         {bookingEnabled ? (
-          <Link href="/agendar" className="btn-rose min-w-0 flex-1 px-4 py-3.5"><CalendarHeart className="size-4" strokeWidth={1.8} /> Agendar horário</Link>
+          <Link href="/agendar" className="btn-rose min-w-0 flex-1 px-4 py-3.5">Agendar horário</Link>
         ) : (
           whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="btn-rose min-w-0 flex-1 px-4 py-3.5"><WhatsAppIcon className="size-4" /> Agendar pelo WhatsApp</a>
         )}
         {bookingEnabled && whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"
-            className="grid size-[3.1rem] shrink-0 place-items-center rounded-full border-2 border-rose/40 bg-white text-rose-deep">
+            className="grid size-[3.1rem] shrink-0 place-items-center rounded-[3px] border border-gold bg-white text-ink">
             <WhatsAppIcon />
           </a>
         )}

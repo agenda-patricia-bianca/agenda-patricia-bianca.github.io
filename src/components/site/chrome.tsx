@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { CalendarHeart } from 'lucide-react';
 import type { Settings } from '@/lib/types';
 import { whatsappLink } from '@/lib/format';
 import { safeHttpsUrl, text } from '@/lib/site';
@@ -31,7 +30,7 @@ export function SiteHeader({ settings, minimal = false, nav = [] }: {
               ))}
             </div>
             <Link href="/agendar" className="btn-primary btn-sm ml-2 hidden md:inline-flex">
-              <CalendarHeart className="size-4" strokeWidth={1.8} /> Agendar
+              Agendar
             </Link>
             {nav.length > 0 && <MobileMenu items={nav} />}
           </nav>

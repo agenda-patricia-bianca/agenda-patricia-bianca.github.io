@@ -102,7 +102,7 @@ export function PixDeposit({ token, amount, code, keyLabel, keyDisplay, keyValue
 
         {error && <p role="alert" className="rounded-xl bg-blush/40 p-3">{error}</p>}
         <button type="button" disabled={pending} onClick={report}
-          className="btn w-full bg-[#2f6b3a] py-4 text-white hover:bg-[#25572e] disabled:opacity-60">
+          className="btn-gold w-full py-4 disabled:opacity-60">
           {pending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />} Já fiz o Pix
         </button>
         <p className="text-center text-xs text-muted">Toque depois de pagar. A profissional recebe o aviso e confirma o seu horário.</p>
